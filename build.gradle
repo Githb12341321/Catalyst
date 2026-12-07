@@ -1,0 +1,101 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	accessWidenerPath = file("src/main/resources/evaware.accesswidener")
+
+	runs.configureEach {
+		vmArgs '--enable-native-access=ALL-UNNAMED',
+				'-Djoml.nounsafe=true'
+		if (Runtime.version().feature() >= 23) {
+			vmArgs '--sun-misc-unsafe-memory-access=allow'
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = "FirstDark"
+		url = uri("https://maven.firstdark.dev/releases")
+	}
+	maven {
+		name = "Jitpack"
+		url = uri("https://jitpack.io")
+	}
+}
+
+configurations {
+	bundled {
+		canBeConsumed = false
+		canBeResolved = true
+	}
+	implementation.extendsFrom bundled
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	compileOnly "org.projectlombok:lombok:${project.lombok_version}"
+	annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
+
+	bundled "ai.catboost:catboost-common:${project.ai_version}"
+	bundled "ai.catboost:catboost-prediction:${project.ai_version}"
+	bundled "com.github.donyka:discord-rpc:${project.drpc_version}"
+
+	modImplementation "org.json:json:${project.json_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+tasks.named('test', Test) {
+	failOnNoDiscoveredTests = false
+}
+
+java {
+	withSourcesJar()
+}
+
+jar {
+	inputs.property "archivesName", project.base.archivesName
+
+	from {
+		configurations.bundled.collect { it.isDirectory() ? it : zipTree(it) }
+	}
+	duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}" }
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+}

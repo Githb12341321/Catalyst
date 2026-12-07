@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalyst — 1.21.11 Fabric</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #0f1014;
+      --surface-2: #14161d;
+      --border: #232530;
+      --text: #f4f4f6;
+      --muted: #8b8f9e;
+      --accent: #945cff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 24px 56px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-name { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
+    .brand-tag { font-size: 12px; color: var(--muted); }
+    .nav { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
+    .nav a:hover { color: var(--text); }
+    .actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover { background: var(--surface-2); border-color: #343849; }
+    .btn-solid {
+      background: var(--text); color: var(--bg); border-color: var(--text);
+    }
+    .btn-solid:hover { opacity: 0.9; background: var(--text); }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 36px; align-items: start;
+      padding: 48px 0 40px;
+    }
+    @media (max-width: 880px) {
+      .hero, .spec-grid, .release-body, .cols-3 { grid-template-columns: 1fr !important; }
+    }
+    .eyebrow { font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+    h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 600; letter-spacing: -0.03em; margin: 12px 0 14px; line-height: 1.1; }
+    .lead { font-size: 14px; color: var(--muted); line-height: 1.65; margin: 0 0 22px; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 13px; font-weight: 600; margin-top: 3px; }
+
+    /* Wireframe Preview */
+    .preview-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .preview-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted); padding: 4px 12px; font-size: 12px;
+      font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--text); color: var(--bg); }
+    .preview-body { padding: 14px; }
+    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .panel {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px;
+    }
+    .panel-title {
+      font-weight: 600; text-align: center; padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-item {
+      padding: 6px 8px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 6px;
+      display: flex; justify-content: space-between; cursor: pointer; color: var(--muted);
+    }
+    .row-item.on { border-color: var(--text); color: var(--text); font-weight: 500; }
+
+    /* Spec Table Grid */
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .sec-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .spec-cell { padding: 20px; border-right: 1px solid var(--border); }
+    .spec-cell:last-child { border-right: none; }
+    .spec-num { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .spec-cell h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+    .spec-cell p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* Release Box */
+    .release {
+      margin-top: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .release-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .release-body {
+      display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 24px; padding: 20px 18px; align-items: center;
+    }
+    .cmd {
+      margin-top: 12px; padding: 9px 12px; border-radius: 5px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted); overflow-x: auto;
+    }
+    .kv {
+      display: flex; justify-content: space-between; padding: 7px 0;
+      border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+
+    /* FAQ */
+    .faq { margin-top: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    details { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    details:last-child { border-bottom: none; }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    footer {
+      margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="favicon.png" alt="Catalyst" width="22" height="22" style="display:block;border-radius:5px;" />
+        <span class="brand-name">CATALYST</span>
+        <span class="brand-tag mono">1.21.11 • FABRIC</span>
+      </div>
+      <nav class="nav">
+        <a href="#interface">Интерфейс</a>
+        <a href="#specs">Спецификация</a>
+        <a href="#download">Загрузка</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="actions">
+        <button id="langBtn" class="btn mono">RU</button>
+        <a href="#download" id="navCta" class="btn btn-solid">Скачать лоадер</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow mono">MINECRAFT JAVA 1.21.11</div>
+        <h1>Catalyst Client</h1>
+        <p id="heroDesc" class="lead">
+          Минималистичный клиент на Fabric 0.19.3. Двухрежимный интерфейс без визуального шума, настройка размеров панелей и нативный Rust-лоадер с автообновлением из GitHub Releases.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a href="#download" id="heroCta" class="btn btn-solid">Скачать Catalyst Loader</a>
+          <a href="#specs" id="heroSec" class="btn">Характеристики</a>
+        </div>
+
+        <div class="metrics">
+          <div><div class="metric-label mono">RUNTIME</div><div class="metric-val">Java 21</div></div>
+          <div><div class="metric-label mono">LOADER</div><div class="metric-val">Rust / Native</div></div>
+          <div><div class="metric-label mono">UPDATES</div><div class="metric-val">GitHub API</div></div>
+        </div>
+      </div>
+
+      <div id="interface" class="preview-box">
+        <div class="preview-head">
+          <span class="mono">PREVIEW // CLICKGUI</span>
+          <div class="seg">
+            <button id="mPanel" class="active">Panel</button>
+            <button id="mCs">CS</button>
+          </div>
+        </div>
+        <div id="stage" class="preview-body"></div>
+      </div>
+    </section>
+
+    <section id="specs">
+      <div class="sec-head">
+        <h2>Архитектура</h2>
+        <span class="mono" style="font-size:12px; color:var(--muted);">SYSTEM SPEC</span>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-cell">
+          <div class="spec-num mono">01 / CLICKGUI</div>
+          <h3>Panel и CS макеты</h3>
+          <p>Центрированная сетка панелей одинаковой длины с прокруткой и трёхколоночный инспектор. Регулировка Scale, Width и Height во вкладке Size.</p>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-num mono">02 / THEMES</div>
+          <h3>Встроенный Theme Editor</h3>
+          <p>Редактирование всех цветов интерфейса на лету (Catalyst, Obsidian, Crimson, Lavender) с сохранением пользовательских пресетов.</p>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-num mono">03 / COMBAT &amp; HUD</div>
+          <h3>Ротации и оверлей</h3>
+          <p>Режим SpookyTime и мультипоинты в Attack Aura, настраиваемые виджеты HUD, блюр-постобработка и медиа-интеграция.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="release">
+      <div class="release-top">
+        <span class="mono" style="font-weight:600;">RELEASE // CATALYST-LOADER.EXE</span>
+        <span class="mono" style="color:var(--muted);">WINDOWS X64 • NATIVE RUST</span>
+      </div>
+      <div class="release-body">
+        <div>
+          <h3 style="margin:0 0 8px; font-size:16px;">Установка через лоадер</h3>
+          <p id="releaseDesc" class="lead" style="font-size:12px; margin:0;">
+            Лоадер проверяет последний релиз в GitHub Releases, автоматически скачивает Minecraft 1.21.11, Fabric 0.19.3, Java 21, позволяет ставить кастомные моды (Modrinth / CurseForge / .jar) и запускает игру напрямую.
+          </p>
+          <div class="cmd mono">https://github.com/Githb12341321/Catalyst/releases/latest</div>
+        </div>
+        <div>
+          <div class="kv"><span style="color:var(--muted);">Целевая версия</span><span class="mono">1.21.11 • Fabric 0.19.3</span></div>
+          <div class="kv"><span style="color:var(--muted);">Регистрация</span><span class="mono">Не требуется</span></div>
+          <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+            <a href="https://github.com/Githb12341321/Catalyst/releases/latest/download/catalyst-loader.exe" id="dlBtn" class="btn btn-solid" style="width:100%; padding:10px;">Скачать лоадер (.exe)</a>
+            <a href="https://github.com/Githb12341321/Catalyst/releases/latest" target="_blank" rel="noopener" class="btn" style="width:100%; padding:8px;">Открыть релизы GitHub (.jar / исходники)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <details open>
+        <summary>Как работает автообновление?</summary>
+        <p>При открытии и запуске лоадер запрашивает последний релиз через GitHub Releases API и сравнивает тег с сохранённым в config.json.</p>
+      </details>
+      <details>
+        <summary>Как изменить размер панелей в меню?</summary>
+        <p>Открой вкладку Size в левой панели Theme Editor или настройки модуля Click GUI в категории Render.</p>
+      </details>
+    </section>
+
+    <footer class="mono">
+      <span>CATALYST CLIENT // 1.21.11</span>
+      <span>FABRIC 0.19.3</span>
+    </footer>
+  </div>
+
+  <script>
+    let mode = 'panel', ru = true, activeMod = 'Attack Aura';
+    const mods = [
+      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'SpookyTime'], ['Range', '3.0'], ['Multipoint', 'On']] },
+      { name: 'Trigger Bot', on: false, params: [['Cooldown', 'True'], ['Crit Only', 'True']] },
+      { name: 'Click GUI', on: true, params: [['Style', 'Panel / CS'], ['Scale', '0.85'], ['Width / Height', '82 / 190']] }
+    ];
+
+    function renderStage() {
+      document.getElementById('mPanel').className = mode === 'panel' ? 'active' : '';
+      document.getElementById('mCs').className = mode === 'cs' ? 'active' : '';
+      const stage = document.getElementById('stage');
+
+      if (mode === 'panel') {
+        stage.innerHTML = `<div class="cols-3">
+          <div class="panel"><div class="panel-title">Theme Editor</div><div class="row-item on" style="justify-content:center;">Panel | CS</div><div class="row-item"><span>Colors</span><span>Size</span></div><div class="row-item"><span>Scale</span><span class="mono">0.85</span></div></div>
+          <div class="panel"><div class="panel-title">Combat</div>${mods.slice(0,2).map(m => `<div data-t="${m.name}" class="row-item ${m.on ? 'on' : ''}"><span>${m.name}</span><span class="mono">${m.on ? 'ON' : 'OFF'}</span></div>`).join('')}</div>
+          <div class="panel"><div class="panel-title">Render</div><div data-t="Click GUI" class="row-item ${mods[2].on ? 'on' : ''}"><span>Click GUI</span><span class="mono">${mods[2].on ? 'ON' : 'OFF'}</span></div><div class="row-item"><span>Search</span><span class="mono">CTRL+F</span></div></div>
+        </div>`;
+      } else {
+        const sel = mods.find(x => x.name === activeMod) || mods[0];
+        stage.innerHTML = `<div class="cols-3">
+          <div class="panel"><div class="row-item on"><span>Combat</span></div><div class="row-item"><span>Movement</span></div><div class="row-item"><span>Render</span></div></div>
+          <div class="panel">${mods.map(m => `<div data-s="${m.name}" class="row-item ${m.name === activeMod ? 'on' : ''}"><span>${m.name}</span><span class="mono">${m.on ? 'ON' : 'OFF'}</span></div>`).join('')}</div>
+          <div class="panel"><div class="panel-title">${sel.name}</div>${sel.params.map(([k, v]) => `<div class="row-item" style="cursor:default;"><span>${k}</span><span class="mono">${v}</span></div>`).join('')}</div>
+        </div>`;
+      }
+
+      stage.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
+        const m = mods.find(x => x.name === el.dataset.t);
+        if (m) { m.on = !m.on; renderStage(); }
+      });
+      stage.querySelectorAll('[data-s]').forEach(el => el.onclick = () => {
+        activeMod = el.dataset.s; renderStage();
+      });
+    }
+
+    document.getElementById('mPanel').onclick = () => { mode = 'panel'; renderStage(); };
+    document.getElementById('mCs').onclick = () => { mode = 'cs'; renderStage(); };
+    document.getElementById('langBtn').onclick = () => {
+      ru = !ru;
+      document.getElementById('langBtn').textContent = ru ? 'RU' : 'EN';
+      document.getElementById('heroDesc').textContent = ru
+        ? 'Минималистичный клиент на Fabric 0.19.3. Двухрежимный интерфейс без визуального шума, настройка размеров панелей и нативный Rust-лоадер с автообновлением из GitHub Releases.'
+        : 'Minimal Fabric 0.19.3 client. Dual-layout ClickGUI with live panel sizing and a native Rust loader featuring GitHub Releases auto-update.';
+      document.getElementById('heroCta').textContent = ru ? 'Скачать Catalyst Loader' : 'Download Catalyst Loader';
+      document.getElementById('navCta').textContent = ru ? 'Скачать лоадер' : 'Download Loader';
+      document.getElementById('dlBtn').textContent = ru ? 'Скачать лоадер (.exe)' : 'Download Loader (.exe)';
+    };
+    renderStage();
+  </script>
+</body>
+</html>
