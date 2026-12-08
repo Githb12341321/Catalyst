@@ -1,9 +1,11 @@
 package sweetie.evaware.client.ui.menu;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
@@ -35,10 +37,12 @@ import java.util.UUID;
 
 public class CustomMainMenuScreen extends Screen implements QuickImports {
     @Getter private static final CustomMainMenuScreen instance = new CustomMainMenuScreen();
+    @Getter @Setter private static boolean useVanillaMenu = false;
 
     private final AnimationUtil openAnimation = new AnimationUtil();
     private final AnimationUtil profileHover = new AnimationUtil();
     private final AnimationUtil themeHover = new AnimationUtil();
+    private final AnimationUtil vanillaHover = new AnimationUtil();
     private final AnimationUtil[] buttonHovers = {
             new AnimationUtil(),
             new AnimationUtil(),
@@ -49,6 +53,7 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
 
     private float profileX, profileY, profileW, profileH;
     private float themeX, themeY, themeW, themeH;
+    private float vanillaX, vanillaY, vanillaW, vanillaH;
     private final float[][] buttonRects = new float[5][4];
 
     private CustomMainMenuScreen() {
@@ -76,6 +81,7 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
 
         renderTopLeftProfile(matrices, mouseX, mouseY, openAnim, alpha);
         renderTopRightTheme(matrices, sw, mouseX, mouseY, openAnim, alpha);
+        renderTopRightVanilla(matrices, mouseX, mouseY, openAnim, alpha);
         renderCenterMenu(matrices, sw, sh, mouseX, mouseY, openAnim, alpha);
         renderFooter(matrices, sw, sh, alpha);
     }
@@ -160,6 +166,31 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
                 UIColors.primary(alpha)
         );
         Fonts.SF_MEDIUM.drawText(matrices, label, themeX + padX + dotSize + 5f, themeY + padY, fontSize, UIColors.textColor(alpha));
+    }
+
+    private void renderTopRightVanilla(MatrixStack matrices, int mouseX, int mouseY, float openAnim, int alpha) {
+        String label = "Vanilla GUI";
+        float fontSize = 8f;
+        float padX = 10f;
+        float padY = 6.5f;
+
+        vanillaW = Fonts.SF_MEDIUM.getWidth(label, fontSize) + padX * 2f;
+        vanillaH = fontSize + padY * 2f;
+        vanillaX = themeX - vanillaW - 6f;
+        vanillaY = themeY;
+
+        boolean hovered = MouseUtil.isHovered(mouseX, mouseY, vanillaX, vanillaY, vanillaW, vanillaH);
+        vanillaHover.update();
+        vanillaHover.run(hovered ? 1.0 : 0.0, 200, Easing.EXPO_OUT, true);
+        float hover = (float) vanillaHover.getValue();
+
+        Color fill = ColorUtil.setAlpha(new Color(14, 15, 21), (int) ((215 + 25 * hover) * openAnim));
+        Color border = ColorUtil.setAlpha(
+                ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), hover),
+                (int) ((185 + 60 * hover) * openAnim)
+        );
+        MenuBackground.drawGlassSurface(matrices, vanillaX, vanillaY, vanillaW, vanillaH, 3.5f, fill, border);
+        Fonts.SF_MEDIUM.drawText(matrices, label, vanillaX + padX, vanillaY + padY, fontSize, UIColors.textColor(alpha));
     }
 
     private void renderCenterMenu(MatrixStack matrices, float sw, float sh, int mouseX, int mouseY, float openAnim, int alpha) {
@@ -321,6 +352,12 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
 
             if (MouseUtil.isHovered(mx, my, themeX, themeY, themeW, themeH)) {
                 cycleTheme();
+                return true;
+            }
+
+            if (MouseUtil.isHovered(mx, my, vanillaX, vanillaY, vanillaW, vanillaH)) {
+                useVanillaMenu = true;
+                mc.setScreen(new TitleScreen(false));
                 return true;
             }
 

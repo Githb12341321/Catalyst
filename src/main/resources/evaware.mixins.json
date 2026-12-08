@@ -13,6 +13,7 @@
     "client.MixinClientPlayNetworkHandler",
     "client.MixinClientWorldProperties",
     "client.MixinMinecraftClient",
+    "client.MixinTitleScreen",
     "client.MixinWorld",
     "entity.MixinClientPlayerEntity",
     "entity.MixinClientPlayerEntityCrosshair",

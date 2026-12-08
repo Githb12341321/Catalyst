@@ -29,7 +29,8 @@ public class MixinMinecraftClient {
 
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen replaceTitleScreen(Screen screen) {
-        if (screen instanceof TitleScreen || (screen == null && !disconnecting && world == null)) {
+        if (!CustomMainMenuScreen.isUseVanillaMenu()
+                && (screen instanceof TitleScreen || (screen == null && !disconnecting && world == null))) {
             return CustomMainMenuScreen.getInstance();
         }
         return screen;
