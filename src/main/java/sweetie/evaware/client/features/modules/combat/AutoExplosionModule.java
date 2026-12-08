@@ -35,7 +35,6 @@ import sweetie.evaware.api.utils.rotation.manager.RotationStrategy;
 import sweetie.evaware.api.utils.rotation.rotations.InstantRotation;
 import sweetie.evaware.api.utils.rotation.rotations.LonyGriefRotation;
 import sweetie.evaware.api.utils.task.TaskPriority;
-import sweetie.evaware.client.features.modules.movement.MoveFixModule;
 
 import java.util.List;
 
@@ -210,7 +209,7 @@ public class AutoExplosionModule extends Module {
         Vec3d targetPos = RotationUtil.getSpot(entity);
         Rotation rotations = RotationUtil.rotationAt(targetPos);
 
-        RotationStrategy configurable = new RotationStrategy(getAimMode(), MoveFixModule.enabled(), MoveFixModule.isFree()).ticksUntilReset(attackDelay.getValue().intValue());
+        RotationStrategy configurable = new RotationStrategy(getAimMode(), true, true).ticksUntilReset(attackDelay.getValue().intValue());
 
         RotationManager.getInstance().addRotation(rotations, configurable, TaskPriority.REQUIRED, this);
 

@@ -20,7 +20,6 @@ import sweetie.evaware.api.utils.rotation.manager.Rotation;
 import sweetie.evaware.api.utils.rotation.manager.RotationManager;
 import sweetie.evaware.api.utils.rotation.manager.RotationPlan;
 import sweetie.evaware.client.features.modules.combat.AuraModule;
-import sweetie.evaware.client.features.modules.movement.MoveFixModule;
 import sweetie.evaware.client.features.modules.movement.SprintModule;
 
 @Mixin(KeyboardInput.class)
@@ -86,8 +85,8 @@ public class MixinKeyboardInput extends MixinInput {
         float yaw = rotation.getYaw();
         float direction = player.getYaw();
 
-        if (!rotationPlan.freeMoveCorrection() && MoveFixModule.isTargeting() && z == 1f && x == 0f) {
-            AuraModule auraModule = AuraModule.getInstance();
+        AuraModule auraModule = AuraModule.getInstance();
+        if (!rotationPlan.freeMoveCorrection() && rotationPlan.provider() instanceof AuraModule && auraModule.isTargetingMoveFix() && z == 1f && x == 0f) {
             Vec3d position = auraModule.target != null ? auraModule.target.getEntityPos() : null;
             if (position == null) {
                 return input;

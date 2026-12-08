@@ -30,7 +30,6 @@ import sweetie.evaware.api.utils.rotation.manager.RotationStrategy;
 import sweetie.evaware.api.utils.rotation.rotations.*;
 import sweetie.evaware.api.utils.task.TaskPriority;
 import sweetie.evaware.client.features.modules.combat.elytratarget.ElytraTargetModule;
-import sweetie.evaware.client.features.modules.movement.MoveFixModule;
 
 @ModuleRegister(name = "Aura", category = Category.COMBAT)
 public class AuraModule extends Module {
@@ -70,6 +69,7 @@ public class AuraModule extends Module {
     // options
     public final MultiBooleanSetting options = combatExecutor.options();
 
+    @Getter private final ModeSetting moveFix = new ModeSetting("Move fix").value("Free").values("Free", "Focus", "Target");
     private final BooleanSetting clientLook = new BooleanSetting("Client look").value(false);
     private final BooleanSetting snapOnStop = new BooleanSetting("Snap on stop").value(true)
             .setVisible(() -> aimMode.is("Spooky Time"));
@@ -84,9 +84,17 @@ public class AuraModule extends Module {
     public LivingEntity target;
 
     public AuraModule() {
-        addSettings(aimMode, distance, preDistance, targets, options, clientLook, snapOnStop,
+        addSettings(aimMode, distance, preDistance, targets, options, moveFix, clientLook, snapOnStop,
                 elytraOverride, elytraDistance, elytraPreDistance
         );
+    }
+
+    public boolean isFreeMoveFix() {
+        return moveFix.is("Free");
+    }
+
+    public boolean isTargetingMoveFix() {
+        return isEnabled() && moveFix.is("Target");
     }
 
     public float getPreDistance() {
@@ -225,8 +233,10 @@ public class AuraModule extends Module {
         boolean spookySnap = isSpookySnapActive();
         // Keep Client look as Freelook / Silent Aim in Spooky Time instead of an Aim-Assist camera lock.
         boolean lockClientCamera = !aimMode.is("Spooky Time") && clientLook.getValue();
+        boolean isFree = isFreeMoveFix();
+        boolean isTargeting = moveFix.is("Target");
         RotationStrategy configurable = new RotationStrategy(getRotationMode(),
-                MoveFixModule.enabled(), MoveFixModule.isFree())
+                true, isFree)
                 .clientLook(lockClientCamera)
                 .snapOnStop(spookySnap);
 
@@ -235,7 +245,7 @@ public class AuraModule extends Module {
         if (usingElytraTarget() && ElytraTargetModule.getInstance().elytraRotationProcessor.customRotations.getValue()) return;
 
         if (noHitRule && aimMode.is("Snap")) {
-            if (!(MoveFixModule.getInstance().isEnabled() && MoveFixModule.getInstance().targeting.getValue()))
+            if (!isTargeting)
                 return;
             else rotation = new Rotation(mc.player.getYaw(), mc.player.getPitch());
         }

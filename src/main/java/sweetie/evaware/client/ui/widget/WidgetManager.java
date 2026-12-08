@@ -30,11 +30,7 @@ public class WidgetManager implements QuickImports {
 
                 new TargetInfoWidget(),
 
-                new MediaPlayerWidget(),
-
-                new FPSWidget(),
-                new BPSWidget(),
-                new XYZWidget()
+                new MediaPlayerWidget()
         );
 
         InterfaceModule.getInstance().init();

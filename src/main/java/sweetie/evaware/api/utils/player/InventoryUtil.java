@@ -23,7 +23,6 @@ import sweetie.evaware.api.utils.rotation.manager.RotationStrategy;
 import sweetie.evaware.api.utils.rotation.rotations.SmoothRotation;
 import sweetie.evaware.api.utils.task.TaskPriority;
 import sweetie.evaware.client.features.modules.movement.InventoryMoveModule;
-import sweetie.evaware.client.features.modules.movement.MoveFixModule;
 
 @UtilityClass
 public class InventoryUtil implements QuickImports {
@@ -237,7 +236,7 @@ public class InventoryUtil implements QuickImports {
             float yaw = customRotation.getYaw() != Float.MIN_VALUE ? customRotation.getYaw() : mc.player.getYaw();
             float pitch = customRotation.getPitch() != Float.MIN_VALUE ? customRotation.getPitch() : mc.player.getPitch();
 
-            RotationStrategy configurable = new RotationStrategy(new SmoothRotation(), MoveFixModule.enabled());
+            RotationStrategy configurable = new RotationStrategy(new SmoothRotation(), true);
             RotationManager.getInstance().addRotation(new Rotation(yaw, pitch), configurable, TaskPriority.REQUIRED, provider);
         }
 

@@ -35,7 +35,6 @@ public class ModuleManager {
                 StrafeModule.getInstance(),
                 NoJumpDelayModule.getInstance(),
                 AuraModule.getInstance(),
-                MoveFixModule.getInstance(),
                 AutoRespawnModule.getInstance(),
                 InterfaceModule.getInstance(),
                 AutoLeaveModule.getInstance(),

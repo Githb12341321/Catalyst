@@ -15,6 +15,7 @@ import sweetie.evaware.api.utils.render.RenderUtil;
 import sweetie.evaware.api.utils.render.fonts.Fonts;
 import sweetie.evaware.client.features.modules.render.InterfaceModule;
 import sweetie.evaware.client.services.RenderService;
+import sweetie.evaware.client.ui.widget.overlay.WatermarkWidget;
 
 import java.awt.*;
 import java.util.Locale;
@@ -41,6 +42,7 @@ public class WidgetScaleMenu implements QuickImports {
     private float resetX, resetY, resetW, resetH;
     private float trackX, trackY, trackW, trackH;
     private final float[][] quickRects = new float[QUICK_LABELS.length][4];
+    private final float[][] statRects = new float[WatermarkWidget.StatElement.values().length][4];
 
     private boolean draggingSlider;
     private final AnimationUtil openAnim = new AnimationUtil();
@@ -73,7 +75,7 @@ public class WidgetScaleMenu implements QuickImports {
 
     private void recomputeBounds() {
         menuW = s(126f);
-        menuH = s(68f);
+        menuH = activeWidget instanceof WatermarkWidget ? s(116f) : s(68f);
 
         float screenW = mc.getWindow() != null ? mc.getWindow().getScaledWidth() : 854f;
         float screenH = mc.getWindow() != null ? mc.getWindow().getScaledHeight() : 480f;
@@ -165,7 +167,7 @@ public class WidgetScaleMenu implements QuickImports {
         float btnGap = s(2.5f);
         float btnW = (trackW - btnGap * (QUICK_LABELS.length - 1)) / QUICK_LABELS.length;
         float btnH = s(12.5f);
-        float btnY = menuY + menuH - pad - btnH;
+        float btnY = trackY + trackH + s(5.5f);
         float btnTextSize = s(5.9f);
 
         for (int i = 0; i < QUICK_LABELS.length; i++) {
@@ -179,6 +181,44 @@ public class WidgetScaleMenu implements QuickImports {
             boolean active = isPreset && Math.abs(currentScale - QUICK_VALUES[i]) < 0.01f;
             boolean hovered = MouseUtil.isHovered(mouseX, mouseY, bx, btnY, btnW, btnH);
             drawFlatButton(ms, bx, btnY, btnW, btnH, s(2f), QUICK_LABELS[i], btnTextSize, active, hovered, alpha);
+        }
+
+        // Watermark stats toggles (Name, FPS, BPS, XYZ, Ping)
+        if (activeWidget instanceof WatermarkWidget wm) {
+            float elemDivY = btnY + btnH + s(5.5f);
+            RenderUtil.RECT.draw(ms, menuX + s(1f), elemDivY, menuW - s(2f), Math.max(0.75f, s(0.75f)), 0f, border);
+
+            float elemLabelY = elemDivY + s(4.5f);
+            Fonts.SF_MEDIUM.drawText(ms, "Elements", trackX, elemLabelY, labelSize, UIColors.inactiveTextColor(alpha));
+
+            WatermarkWidget.StatElement[] elems = WatermarkWidget.StatElement.values();
+            float row1Y = elemLabelY + labelSize + s(4f);
+            float row2Y = row1Y + btnH + btnGap;
+            float w3 = (trackW - btnGap * 2f) / 3f;
+            float w2 = (trackW - btnGap) / 2f;
+
+            for (int i = 0; i < elems.length; i++) {
+                float ex;
+                float ey;
+                float ew;
+                if (i < 3) {
+                    ex = trackX + i * (w3 + btnGap);
+                    ey = row1Y;
+                    ew = w3;
+                } else {
+                    ex = trackX + (i - 3) * (w2 + btnGap);
+                    ey = row2Y;
+                    ew = w2;
+                }
+                statRects[i][0] = ex;
+                statRects[i][1] = ey;
+                statRects[i][2] = ew;
+                statRects[i][3] = btnH;
+
+                boolean active = wm.isElementEnabled(elems[i]);
+                boolean hovered = MouseUtil.isHovered(mouseX, mouseY, ex, ey, ew, btnH);
+                drawFlatButton(ms, ex, ey, ew, btnH, s(2f), elems[i].label, btnTextSize, active, hovered, alpha);
+            }
         }
     }
 
@@ -231,6 +271,16 @@ public class WidgetScaleMenu implements QuickImports {
                     setScaleValue(QUICK_VALUES[i]);
                 }
                 return true;
+            }
+        }
+
+        if (activeWidget instanceof WatermarkWidget wm) {
+            WatermarkWidget.StatElement[] elems = WatermarkWidget.StatElement.values();
+            for (int i = 0; i < elems.length; i++) {
+                if (MouseUtil.isHovered(mouseX, mouseY, statRects[i][0], statRects[i][1], statRects[i][2], statRects[i][3])) {
+                    wm.toggleElement(elems[i]);
+                    return true;
+                }
             }
         }
 

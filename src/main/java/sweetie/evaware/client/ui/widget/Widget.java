@@ -73,7 +73,7 @@ public abstract class Widget implements QuickImports, IRenderer {
     protected void drawGlassCard(MatrixStack matrixStack, float x, float y, float width, float height, float radius, int alpha, boolean topAccent) {
         if (alpha <= 2 || width <= 1f || height <= 1f) return;
 
-        float strictRadius = Math.min(radius, scaled(4.0f));
+        float strictRadius = Math.min(radius, height * 0.5f);
         Color surface = ColorUtil.setAlpha(new Color(12, 13, 18), Math.min(242, (int) (alpha * 0.90f)));
         Color border = ColorUtil.setAlpha(new Color(38, 41, 54), (int) (alpha * 0.92f));
         float stroke = Math.max(0.75f, scaled(0.7f));
