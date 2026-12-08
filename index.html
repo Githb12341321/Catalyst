@@ -59,7 +59,8 @@
       padding: 48px 0 40px;
     }
     @media (max-width: 880px) {
-      .hero, .spec-grid, .release-body, .cols-3 { grid-template-columns: 1fr !important; }
+      .hero, .spec-grid, .release-body, .cols-3, .cl-grid { grid-template-columns: 1fr !important; }
+      .cl-list { border-right: none !important; border-bottom: 1px solid var(--border); }
     }
     .eyebrow { font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
     h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 600; letter-spacing: -0.03em; margin: 12px 0 14px; line-height: 1.1; }
@@ -137,6 +138,63 @@
       border-bottom: 1px solid var(--border); font-size: 12px;
     }
 
+    /* Changelog & History */
+    .cl-section { margin-top: 44px; }
+    .cl-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .cl-grid {
+      display: grid; grid-template-columns: 310px 1fr; min-height: 320px;
+    }
+    .cl-list {
+      border-right: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column;
+    }
+    .cl-item {
+      padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+      text-align: left; background: transparent; border-left: 2px solid transparent;
+      border-top: 0; border-right: 0; color: inherit; width: 100%; font: inherit;
+      transition: background 0.12s ease;
+    }
+    .cl-item:last-child { border-bottom: none; }
+    .cl-item:hover { background: var(--surface); }
+    .cl-item.active {
+      background: var(--surface); border-left-color: var(--accent);
+    }
+    .cl-item-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600;
+    }
+    .cl-item-title { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .cl-item.active .cl-item-title { color: var(--text); }
+    .cl-badge {
+      font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .cl-badge.latest { border-color: var(--text); color: var(--text); }
+    .cl-detail { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .cl-detail-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .cl-detail-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+    .cl-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .cl-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+    .cl-entry {
+      display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start;
+      font-size: 13px; line-height: 1.55; color: var(--muted);
+    }
+    .cl-entry strong { color: var(--text); font-weight: 600; }
+    .cl-tag {
+      display: inline-flex; justify-content: center; align-items: center;
+      font-size: 10px; font-weight: 600; padding: 2px 0; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      margin-top: 2px;
+    }
+    .cl-tag.add { border-color: #2f5e42; color: #7ae2a6; }
+    .cl-tag.chg { border-color: #463a6b; color: #b99cff; }
+    .cl-tag.rem { border-color: #63313a; color: #f08a98; }
+
     /* FAQ */
     .faq { margin-top: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
     details { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
@@ -159,10 +217,11 @@
         <span class="brand-tag mono">1.21.11 • FABRIC</span>
       </div>
       <nav class="nav">
-        <a href="#interface">Интерфейс</a>
-        <a href="#specs">Спецификация</a>
-        <a href="#download">Загрузка</a>
-        <a href="#faq">FAQ</a>
+        <a id="navInterface" href="#interface">Интерфейс</a>
+        <a id="navSpecs" href="#specs">Спецификация</a>
+        <a id="navDownload" href="#download">Загрузка</a>
+        <a id="navChangelog" href="#changelog">Ченжлог</a>
+        <a id="navFaq" href="#faq">FAQ</a>
       </nav>
       <div class="actions">
         <button id="langBtn" class="btn mono">RU</button>
@@ -249,6 +308,27 @@
       </div>
     </section>
 
+    <section id="changelog" class="cl-section">
+      <div class="sec-head">
+        <h2 id="clTitle">Ченжлог и история</h2>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="seg" id="clFilters">
+            <button data-f="all" class="active">All</button>
+            <button data-f="add">Added</button>
+            <button data-f="chg">Changed</button>
+            <button data-f="rem">Removed</button>
+          </div>
+          <span class="mono" style="font-size:12px; color:var(--muted);">CHANGELOG // HISTORY</span>
+        </div>
+      </div>
+      <div class="cl-box">
+        <div class="cl-grid">
+          <div id="clList" class="cl-list"></div>
+          <div id="clDetail" class="cl-detail"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="faq" class="faq">
       <details open>
         <summary>Как работает автообновление?</summary>
@@ -268,11 +348,163 @@
 
   <script>
     let mode = 'panel', ru = true, activeMod = 'Attack Aura';
+    let clIndex = 0, clFilter = 'all';
+
     const mods = [
-      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'SpookyTime'], ['Range', '3.0'], ['Multipoint', 'On']] },
-      { name: 'Trigger Bot', on: false, params: [['Cooldown', 'True'], ['Crit Only', 'True']] },
+      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'SpookyTime'], ['Range', '3.0'], ['Move Fix', 'Free / Focus / Target']] },
+      { name: 'Target Esp', on: true, params: [['Mode', '12 (3D & 2D)'], ['Hurt Color', 'True'], ['Size', '1.0']] },
       { name: 'Click GUI', on: true, params: [['Style', 'Panel / CS'], ['Scale', '0.85'], ['Width / Height', '82 / 190']] }
     ];
+
+    const changelogHistory = [
+      {
+        version: 'v3.0.14',
+        build: '#03',
+        latest: true,
+        dateRu: '08 дек 2026',
+        dateEn: '08 Dec 2026',
+        commit: 'f45c26c',
+        summaryRu: 'TargetESP (2D & 3D), статистика и иконка в Watermark, Move Fix в Aura',
+        summaryEn: 'TargetESP (2D & 3D), Watermark stats & logo, Aura Move Fix',
+        items: [
+          {
+            type: 'add',
+            ru: '<strong>Target Esp — 9 новых 3D и 2D режимов</strong>: 3D (<code>Square 3D</code>, <code>Ring</code>, <code>Spiral</code>, <code>Soul</code>, <code>Box 3D</code>, <code>Crystal</code>), 2D (<code>Corners 2D</code>, <code>Marker 2D</code>, <code>Lock 2D</code>) и настройка <code>Hurt color</code>.',
+            en: '<strong>Target Esp — 9 new 3D &amp; 2D modes</strong>: 3D (<code>Square 3D</code>, <code>Ring</code>, <code>Spiral</code>, <code>Soul</code>, <code>Box 3D</code>, <code>Crystal</code>), 2D (<code>Corners 2D</code>, <code>Marker 2D</code>, <code>Lock 2D</code>) and <code>Hurt color</code> toggle.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Watermark — встроенные показатели</strong>: <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> и <code>Ping</code> переключаются прямо по ПКМ в чате (секция <code>Elements</code>, сохранение в <code>watermark.json</code>).',
+            en: '<strong>Watermark — integrated telemetry</strong>: toggle <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code>, and <code>Ping</code> via right-click in chat (<code>Elements</code> section, saved to <code>watermark.json</code>).'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Дизайн Watermark</strong>: голова игрока заменена на логотип клиента <code>Catalyst</code>, плашка полностью закруглена.',
+            en: '<strong>Watermark redesign</strong>: replaced player head with the <code>Catalyst</code> client icon and rounded the pill shell.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Move Fix перенесён в Aura</strong>: единый режим <code>Move fix</code> со значениями <code>Free</code>, <code>Focus</code> и <code>Target</code> (включённый targeting).',
+            en: '<strong>Move Fix moved into Aura</strong>: unified <code>Move fix</code> setting with <code>Free</code>, <code>Focus</code>, and <code>Target</code> (active targeting).'
+          },
+          {
+            type: 'rem',
+            ru: 'Удалены отдельные виджеты <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> из <code>Interface</code> и самостоятельный модуль <code>Move Fix</code>.',
+            en: 'Removed standalone <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> widgets from <code>Interface</code> and the separate <code>Move Fix</code> module.'
+          }
+        ]
+      },
+      {
+        version: 'v3.0.14',
+        build: '#02',
+        latest: false,
+        dateRu: '08 дек 2026',
+        dateEn: '08 Dec 2026',
+        commit: 'b6e2c03',
+        summaryRu: 'Strict UI, Crosshair Editor, скейл виджетов в чате, лоадер 880×650',
+        summaryEn: 'Strict UI, Crosshair Editor, per-widget chat scale, 880×650 loader',
+        items: [
+          {
+            type: 'add',
+            ru: '<strong>Модуль Crosshair и редактор 17×17</strong>: режимы <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code>, рисование ЛКМ/ПКМ, симметрия, превью 1:1 и пресеты.',
+            en: '<strong>Crosshair module &amp; 17×17 canvas editor</strong>: <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code> modes, LMB/RMB painting, symmetry, 1:1 preview, and presets.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Скейл каждого HUD-виджета</strong>: настройки <code>&lt;Widget&gt; scale</code> (0.50–2.00) в <code>Interface</code> и контекстное меню по ПКМ в чате.',
+            en: '<strong>Per-widget HUD scaling</strong>: individual <code>&lt;Widget&gt; scale</code> sliders (0.50–2.00) in <code>Interface</code> plus right-click scale popup in chat.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Strict UI</strong>: HUD-карточки, <code>Target Info</code>, <code>Media Player</code>, главное меню и <code>Alt Manager</code> переведены на строгий тёмно-матовый стиль.',
+            en: '<strong>Strict UI overhaul</strong>: HUD widgets, <code>Target Info</code>, <code>Media Player</code>, Main Menu, and <code>Alt Manager</code> redesigned to strict matte surfaces.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Увеличен Rust-лоадер</strong>: окно <code>catalyst-loader.exe</code> расширено до <code>880×650</code> с масштабированием интерфейса <code>1.35×</code>.',
+            en: '<strong>Larger Rust loader</strong>: expanded <code>catalyst-loader.exe</code> window to <code>880×650</code> with <code>1.35×</code> UI zoom.'
+          }
+        ]
+      },
+      {
+        version: 'v3.0.14',
+        build: '#01',
+        latest: false,
+        dateRu: '07 дек 2026',
+        dateEn: '07 Dec 2026',
+        commit: 'f04eae2',
+        summaryRu: 'Первый публичный релиз Catalyst 3.0.14, лоадер и сайт',
+        summaryEn: 'Initial Catalyst 3.0.14 release, native loader, and website',
+        items: [
+          {
+            type: 'add',
+            ru: '<strong>База клиента (Fabric 1.21.11)</strong>: <code>Aura</code>, <code>AntiBot</code> (вкл. ReallyWorld), <code>ClickGUI</code> (<code>Panel</code>/<code>CS</code>), <code>Theme Editor</code>, <code>Alt Manager</code>.',
+            en: '<strong>Client core (Fabric 1.21.11)</strong>: <code>Aura</code>, <code>AntiBot</code> (incl. ReallyWorld), <code>ClickGUI</code> (<code>Panel</code>/<code>CS</code>), <code>Theme Editor</code>, <code>Alt Manager</code>.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Нативный Rust-лоадер</strong>: автоустановка Fabric + Java 21, каталог модов Modrinth и CurseForge, автообновление с GitHub Releases.',
+            en: '<strong>Native Rust loader</strong>: auto-installs Fabric + Java 21, Modrinth &amp; CurseForge browser, and GitHub Releases auto-updater.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Discord Rich Presence</strong>: отображение активного сервера и версии Minecraft в статусе Discord.',
+            en: '<strong>Discord Rich Presence</strong>: displays active server and Minecraft version in Discord status.'
+          }
+        ]
+      }
+    ];
+
+    function renderChangelog() {
+      const list = document.getElementById('clList');
+      const detail = document.getElementById('clDetail');
+      const entry = changelogHistory[clIndex] || changelogHistory[0];
+
+      list.innerHTML = changelogHistory.map((item, idx) => `
+        <button class="cl-item ${idx === clIndex ? 'active' : ''}" data-cl="${idx}">
+          <div class="cl-item-top">
+            <span class="mono">${item.version} • ${item.build}</span>
+            <span class="cl-badge mono ${item.latest ? 'latest' : ''}">${item.latest ? (ru ? 'LATEST' : 'LATEST') : (ru ? item.dateRu : item.dateEn)}</span>
+          </div>
+          <div class="cl-item-title">${ru ? item.summaryRu : item.summaryEn}</div>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('[data-cl]').forEach(btn => btn.onclick = () => {
+        clIndex = Number(btn.dataset.cl);
+        renderChangelog();
+      });
+
+      const filtered = entry.items.filter(it => clFilter === 'all' || it.type === clFilter);
+      const tagMap = { add: '+', chg: '~', rem: '-' };
+      const emptyMsg = ru ? 'Нет записей в выбранном фильтре.' : 'No entries match this filter.';
+
+      detail.innerHTML = `
+        <div class="cl-detail-head">
+          <div>
+            <h3>${entry.version} <span class="mono" style="color:var(--muted); font-size:13px;">${entry.build}</span></h3>
+            <div class="cl-meta mono">${ru ? entry.dateRu : entry.dateEn} • COMMIT ${entry.commit}</div>
+          </div>
+          <a href="https://github.com/Githb12341321/Catalyst/commit/${entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
+            ${ru ? 'Коммит на GitHub' : 'View Commit'}
+          </a>
+        </div>
+        <ul class="cl-entries">
+          ${filtered.length ? filtered.map(it => `
+            <li class="cl-entry">
+              <span class="cl-tag mono ${it.type}">${tagMap[it.type]}</span>
+              <div>${ru ? it.ru : it.en}</div>
+            </li>
+          `).join('') : `<li style="font-size:12px; color:var(--muted);">${emptyMsg}</li>`}
+        </ul>
+      `;
+    }
+
+    document.querySelectorAll('#clFilters button').forEach(btn => btn.onclick = () => {
+      clFilter = btn.dataset.f;
+      document.querySelectorAll('#clFilters button').forEach(b => b.className = b === btn ? 'active' : '');
+      renderChangelog();
+    });
 
     function renderStage() {
       document.getElementById('mPanel').className = mode === 'panel' ? 'active' : '';
@@ -314,8 +546,15 @@
       document.getElementById('heroCta').textContent = ru ? 'Скачать Catalyst Loader' : 'Download Catalyst Loader';
       document.getElementById('navCta').textContent = ru ? 'Скачать лоадер' : 'Download Loader';
       document.getElementById('dlBtn').textContent = ru ? 'Скачать лоадер (.exe)' : 'Download Loader (.exe)';
+      document.getElementById('navInterface').textContent = ru ? 'Интерфейс' : 'Interface';
+      document.getElementById('navSpecs').textContent = ru ? 'Спецификация' : 'Specs';
+      document.getElementById('navDownload').textContent = ru ? 'Загрузка' : 'Download';
+      document.getElementById('navChangelog').textContent = ru ? 'Ченжлог' : 'Changelog';
+      document.getElementById('clTitle').textContent = ru ? 'Ченжлог и история' : 'Changelog & History';
+      renderChangelog();
     };
     renderStage();
+    renderChangelog();
   </script>
 </body>
 </html>
