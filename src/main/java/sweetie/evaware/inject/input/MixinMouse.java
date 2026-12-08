@@ -23,7 +23,7 @@ public class MixinMouse {
         }
     }
 
-    @Inject(method = "onMouseButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/InactivityFpsLimiter;onInput()V"))
+    @Inject(method = "onMouseButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/InactivityFpsLimiter;onInput()V"), cancellable = true)
     public void mousePressHook(long window, MouseInput input, int action, CallbackInfo ci) {
         if (SharedClass.player() == null) return;
 
@@ -31,11 +31,17 @@ public class MixinMouse {
         KeyEvent.getInstance().call(new KeyEvent.KeyEventData(button, action, true));
 
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (action == 1 && InterfaceModule.getInstance().isEnabled() && mc.currentScreen != null) {
-            double mouseX = mc.mouse.getX() / mc.getWindow().getScaleFactor();
-            double mouseY = mc.mouse.getY() / mc.getWindow().getScaleFactor();
-            if (WidgetManager.getInstance().handleClick(mouseX, mouseY, button)) {
-                return;
+        boolean menuReleased = false;
+        if (InterfaceModule.getInstance().isEnabled() && mc.currentScreen != null) {
+            if (action == 0) {
+                menuReleased = WidgetManager.getInstance().handleRelease(button);
+            } else if (action == 1) {
+                double mouseX = mc.mouse.getX() / mc.getWindow().getScaleFactor();
+                double mouseY = mc.mouse.getY() / mc.getWindow().getScaleFactor();
+                if (WidgetManager.getInstance().handleClick(mouseX, mouseY, button)) {
+                    ci.cancel();
+                    return;
+                }
             }
         }
 
@@ -48,5 +54,9 @@ public class MixinMouse {
                 }
             }
         });
+
+        if (menuReleased) {
+            ci.cancel();
+        }
     }
 }

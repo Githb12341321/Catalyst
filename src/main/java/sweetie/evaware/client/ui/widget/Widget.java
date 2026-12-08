@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Vector4f;
 import sweetie.evaware.api.event.events.render.Render2DEvent;
+import sweetie.evaware.api.module.setting.SliderSetting;
 import sweetie.evaware.api.system.draggable.Draggable;
 import sweetie.evaware.api.system.draggable.DraggableManager;
 import sweetie.evaware.api.system.interfaces.IRenderer;
@@ -35,9 +36,27 @@ public abstract class Widget implements QuickImports, IRenderer {
     public abstract String getName();
     private final Draggable draggable;
     private boolean enabled;
+    private SliderSetting scaleSetting;
 
     private Draggable create(float x, float y, String name) {
         return DraggableManager.getInstance().create(InterfaceModule.getInstance(), name, x, y);
+    }
+
+    public float getWidgetScale() {
+        if (scaleSetting != null) {
+            return scaleSetting.getValue();
+        }
+        return draggable != null ? draggable.getScale() : 1.0f;
+    }
+
+    public void setWidgetScale(float scale) {
+        float clamped = Math.max(0.5f, Math.min(2.0f, Math.round(scale * 20f) / 20f));
+        if (draggable != null) {
+            draggable.setScale(clamped);
+        }
+        if (scaleSetting != null && Math.abs(scaleSetting.getValue() - clamped) > 1e-4f) {
+            scaleSetting.setValue(clamped);
+        }
     }
 
     public void render(Render2DEvent.Render2DEventData event) {
@@ -49,39 +68,48 @@ public abstract class Widget implements QuickImports, IRenderer {
     }
 
     /**
-     * Draws a unified dark-frosted glass card with a subtle theme accent strip and crisp border highlight.
+     * Draws a strict matte-dark card with a crisp 1px border and optional hairline accent rule.
      */
     protected void drawGlassCard(MatrixStack matrixStack, float x, float y, float width, float height, float radius, int alpha, boolean topAccent) {
         if (alpha <= 2 || width <= 1f || height <= 1f) return;
-        float beat = MediaPlayerModule.getInstance().isEnabled() && MediaPlayerModule.getInstance().beatPulse.getValue()
-                ? MediaService.getInstance().getBeatPulse() : 0f;
 
-        Color glass = UIColors.widgetBlur(alpha);
-        RenderUtil.BLUR_RECT.draw(matrixStack, x, y, width, height, radius, glass);
+        float strictRadius = Math.min(radius, scaled(4.0f));
+        Color surface = ColorUtil.setAlpha(new Color(12, 13, 18), Math.min(242, (int) (alpha * 0.90f)));
+        Color border = ColorUtil.setAlpha(new Color(38, 41, 54), (int) (alpha * 0.92f));
+        float stroke = Math.max(0.75f, scaled(0.7f));
 
-        // Subtle rim glow tinted by current theme gradient
-        Color rimA = ColorUtil.setAlpha(UIColors.primary(), (int) ((34 + beat * 48) * (alpha / 255f)));
-        Color rimB = ColorUtil.setAlpha(UIColors.secondary(), (int) ((26 + beat * 40) * (alpha / 255f)));
-        float borderH = Math.max(1f, scaled(1.1f));
+        RenderUtil.RECT.draw(matrixStack, x, y, width, height, strictRadius, border);
+        if (width > stroke * 2f && height > stroke * 2f) {
+            RenderUtil.RECT.draw(
+                    matrixStack,
+                    x + stroke,
+                    y + stroke,
+                    width - stroke * 2f,
+                    height - stroke * 2f,
+                    Math.max(0f, strictRadius - stroke * 0.7f),
+                    surface
+            );
+        }
+
         if (topAccent) {
-            float barW = Math.min(width * 0.42f, scaled(32f));
-            float barX = x + (width - barW) / 2f;
-            RenderUtil.GRADIENT_RECT.draw(matrixStack, barX, y, barW, borderH, borderH * 0.5f, rimA, rimB, rimA, rimB);
-        } else {
-            RenderUtil.GRADIENT_RECT.draw(matrixStack, x, y + scaled(2.5f), borderH * 1.4f, Math.max(1f, height - scaled(5f)), borderH * 0.7f, rimA, rimA, rimB, rimB);
+            Color accent = ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.85f));
+            float ruleH = Math.max(1.0f, scaled(1.0f));
+            float ruleW = Math.min(width - scaled(8f), Math.max(scaled(14f), width * 0.24f));
+            RenderUtil.RECT.draw(matrixStack, x + scaled(4f), y, ruleW, ruleH, 0f, accent);
         }
     }
 
     protected void drawGlassCard(MatrixStack matrixStack, float x, float y, float width, float height, Vector4f radius, int alpha) {
         if (alpha <= 2 || width <= 1f || height <= 1f) return;
-        RenderUtil.BLUR_RECT.draw(matrixStack, x, y, width, height, radius, UIColors.widgetBlur(alpha));
+        Color surface = ColorUtil.setAlpha(new Color(12, 13, 18), Math.min(242, (int) (alpha * 0.90f)));
+        RenderUtil.RECT.draw(matrixStack, x, y, width, height, radius, surface);
     }
 
     public float scaled(float value) {
-        return RenderService.getInstance().scaled(value);
+        return value * getScale();
     }
 
-    public float getScale() { return RenderService.getInstance().getScale(); }
+    public float getScale() { return RenderService.getInstance().getScale() * getWidgetScale(); }
     public float getGap() { return scaled(3f); }
     public Font getMediumFont() { return Fonts.SF_MEDIUM; }
     public Font getSemiBoldFont() { return Fonts.SF_BOLD; }

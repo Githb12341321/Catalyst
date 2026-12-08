@@ -73,9 +73,9 @@ public class TargetInfoWidget extends Widget {
         float headSize = scaled(30f);
         float width = scaled(148f);
         float height = headSize + pad * 2f;
-        float round = scaled(7f);
+        float round = scaled(3.5f);
 
-        drawGlassCard(matrixStack, x, y, width, height, round, alpha, true);
+        drawGlassCard(matrixStack, x, y, width, height, round, alpha, false);
 
         float hurtFactor = target.hurtTime > 0 ? Math.min(1f, target.hurtTime / 10f) : 0f;
         Color headTint = ColorUtil.interpolate(
@@ -90,9 +90,9 @@ public class TargetInfoWidget extends Widget {
 
         RenderUtil.OTHER.scaleStart(matrixStack, headX + headSize / 2f, headY + headSize / 2f, headScale);
         if (target instanceof PlayerEntity player) {
-            RenderUtil.TEXTURE_RECT.drawHead(matrixStack, player, headX, headY, headSize, headSize, scaled(1.2f), scaled(3f), headTint);
+            RenderUtil.TEXTURE_RECT.drawHead(matrixStack, player, headX, headY, headSize, headSize, scaled(1.2f), scaled(2f), headTint);
         } else {
-            RenderUtil.RECT.draw(matrixStack, headX, headY, headSize, headSize, scaled(4f), UIColors.backgroundBlur(alpha));
+            RenderUtil.RECT.draw(matrixStack, headX, headY, headSize, headSize, scaled(2f), ColorUtil.setAlpha(new Color(20, 22, 30), alpha));
             float qSize = headSize * 0.6f;
             getSemiBoldFont().drawCenteredText(matrixStack, "?", headX + headSize / 2f, headY + headSize / 2f - qSize / 2f, qSize, UIColors.textColor(alpha));
         }
@@ -101,23 +101,24 @@ public class TargetInfoWidget extends Widget {
         float contentX = headX + headSize + scaled(6f);
         float contentW = x + width - pad - contentX;
 
-        // Win / Lose badge
+        // Win / Lose tag
         float myTotal = mc.player.getHealth() + mc.player.getAbsorptionAmount();
         float enemyTotal = target.getHealth() + target.getAbsorptionAmount();
         String statusText = myTotal > enemyTotal + 1f ? "WIN" : (enemyTotal > myTotal + 1f ? "LOSE" : "EVEN");
         Color statusColor = myTotal > enemyTotal + 1f ? UIColors.positiveColor(alpha)
                 : (enemyTotal > myTotal + 1f ? UIColors.negativeColor(alpha) : UIColors.middleColor(alpha));
 
-        float badgeFontSize = scaled(6.0f);
+        float badgeFontSize = scaled(5.8f);
         float badgeTextW = getSemiBoldFont().getWidth(statusText, badgeFontSize);
-        float badgeW = badgeTextW + scaled(6f);
-        float badgeH = badgeFontSize + scaled(3f);
+        float badgeW = badgeTextW + scaled(5.5f);
+        float badgeH = badgeFontSize + scaled(2.8f);
         float badgeX = x + width - pad - badgeW;
         float badgeY = y + pad;
 
-        RenderUtil.RECT.draw(matrixStack, badgeX, badgeY, badgeW, badgeH, badgeH * 0.4f,
-                ColorUtil.setAlpha(statusColor, (int) (alpha * 0.18f)));
-        getSemiBoldFont().drawCenteredText(matrixStack, statusText, badgeX + badgeW / 2f, badgeY + (badgeH - badgeFontSize) / 2f,
+        RenderUtil.RECT.draw(matrixStack, badgeX, badgeY, badgeW, badgeH, scaled(2f),
+                ColorUtil.setAlpha(new Color(22, 24, 34), alpha));
+        RenderUtil.RECT.draw(matrixStack, badgeX, badgeY, scaled(1.2f), badgeH, 0f, statusColor);
+        getSemiBoldFont().drawCenteredText(matrixStack, statusText, badgeX + badgeW / 2f + scaled(0.4f), badgeY + (badgeH - badgeFontSize) / 2f,
                 badgeFontSize, statusColor);
 
         // Name
@@ -128,33 +129,34 @@ public class TargetInfoWidget extends Widget {
                 scaled(8f), Duration.ofMillis(2400), Duration.ofMillis(1400));
 
         // Health bar at bottom of content
-        float barH = scaled(4.8f);
+        float barH = scaled(3.6f);
+        float barR = scaled(1.2f);
         float barY = y + height - pad - barH;
-        String hpText = String.format("%.1f HP", enemyTotal);
-        float hpTextSize = scaled(6.4f);
+        String hpText = String.format("%.1f", enemyTotal);
+        float hpTextSize = scaled(6.6f);
         float hpTextW = getSemiBoldFont().getWidth(hpText, hpTextSize);
-        float barW = Math.max(scaled(25f), contentW - hpTextW - scaled(4f));
+        float barW = Math.max(scaled(25f), contentW - hpTextW - scaled(4.5f));
 
         getSemiBoldFont().drawText(matrixStack, hpText, x + width - pad - hpTextW, barY - (hpTextSize - barH) / 2f,
                 hpTextSize, UIColors.textColor(alpha));
 
-        RenderUtil.RECT.draw(matrixStack, contentX, barY, barW, barH, barH * 0.5f, UIColors.backgroundBlur(alpha));
+        RenderUtil.RECT.draw(matrixStack, contentX, barY, barW, barH, barR, ColorUtil.setAlpha(new Color(24, 26, 36), alpha));
 
         // Easing damage trail bar
         if (trailAnimation > healthAnimation) {
-            RenderUtil.RECT.draw(matrixStack, contentX, barY, barW * trailAnimation, barH, barH * 0.5f,
-                    ColorUtil.setAlpha(new Color(255, 255, 255), (int) (alpha * 0.6f)));
+            RenderUtil.RECT.draw(matrixStack, contentX, barY, barW * trailAnimation, barH, barR,
+                    ColorUtil.setAlpha(new Color(225, 228, 240), (int) (alpha * 0.45f)));
         }
 
-        // Vivid gradient HP fill
-        RenderUtil.GRADIENT_RECT.draw(matrixStack, contentX, barY, Math.max(barH * 0.5f, barW * healthAnimation), barH, barH * 0.5f,
-                UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha), UIColors.secondary(alpha));
+        // Crisp solid HP fill
+        Color hpFill = ColorUtil.interpolate(UIColors.primary(alpha), UIColors.secondary(alpha), 0.25f);
+        RenderUtil.RECT.draw(matrixStack, contentX, barY, Math.max(barH * 0.5f, barW * healthAnimation), barH, barR, hpFill);
 
         // Absorption overlay
         if (absorptionAnimation > 0.02f) {
-            float absH = scaled(1.6f);
-            RenderUtil.RECT.draw(matrixStack, contentX, barY - absH - scaled(1f), barW * absorptionAnimation, absH, absH * 0.5f,
-                    ColorUtil.setAlpha(new Color(255, 210, 75), alpha));
+            float absH = scaled(1.4f);
+            RenderUtil.RECT.draw(matrixStack, contentX, barY - absH - scaled(1f), barW * absorptionAnimation, absH, 0f,
+                    ColorUtil.setAlpha(new Color(235, 195, 70), alpha));
         }
 
         // Equipped armor icons row (middle strip)

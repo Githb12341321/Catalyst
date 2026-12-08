@@ -18,6 +18,7 @@ import sweetie.evaware.api.utils.render.pipeline.EvaLayers;
 import sweetie.evaware.api.utils.render.pipeline.EvaPipelines;
 import sweetie.evaware.api.utils.render.fonts.Fonts;
 import sweetie.evaware.api.utils.rotation.manager.RotationManager;
+import sweetie.evaware.client.features.modules.render.CrosshairModule;
 import sweetie.evaware.client.services.HeartbeatService;
 import sweetie.evaware.client.services.RenderService;
 import sweetie.evaware.client.ui.theme.ThemeEditor;
@@ -55,6 +56,7 @@ public class EvaWare implements ClientModInitializer {
         FriendManager.getInstance().load();
         MacroManager.getInstance().load();
         AltManager.getInstance().load();
+        CrosshairModule.getInstance().loadCanvas();
     }
 
     private void loadManagers() {
@@ -82,6 +84,7 @@ public class EvaWare implements ClientModInitializer {
         DraggableManager.getInstance().save();
         MacroManager.getInstance().save();
         AltManager.getInstance().save();
+        CrosshairModule.getInstance().saveCanvas();
 
         DiscordHook.stopRPC();
     }

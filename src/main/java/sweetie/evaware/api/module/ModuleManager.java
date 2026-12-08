@@ -87,6 +87,7 @@ public class ModuleManager {
                 NoServerPackModule.getInstance(),
                 AuctionHelperModule.getInstance(),
                 TrailsModule.getInstance(),
+                CrosshairModule.getInstance(),
                 TargetEspModule.getInstance(),
                 MediaPlayerModule.getInstance(),
                 KillEffectsModule.getInstance(),

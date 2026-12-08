@@ -59,7 +59,7 @@ public class MediaPlayerWidget extends Widget {
         float coverSize = scaled(28f);
         float width = scaled(156f);
         float height = coverSize + pad * 2f;
-        float round = scaled(6.5f);
+        float round = scaled(3.5f);
 
         drawGlassCard(matrixStack, x, y, width, height, round, alpha, false);
 
@@ -67,14 +67,14 @@ public class MediaPlayerWidget extends Widget {
         float coverY = y + pad;
         GpuTextureView coverView = media.getCoverTextureView();
         if (coverView != null) {
-            RenderUtil.TEXTURE_RECT.draw(matrixStack, coverX, coverY, coverSize, coverSize, scaled(4f),
+            RenderUtil.TEXTURE_RECT.draw(matrixStack, coverX, coverY, coverSize, coverSize, scaled(2.5f),
                     ColorUtil.setAlpha(Color.WHITE, alpha), 0f, 0f, 1f, 1f, coverView);
         } else {
-            RenderUtil.GRADIENT_RECT.draw(matrixStack, coverX, coverY, coverSize, coverSize, scaled(4f),
-                    UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha));
+            RenderUtil.RECT.draw(matrixStack, coverX, coverY, coverSize, coverSize, scaled(2.5f),
+                    ColorUtil.setAlpha(new Color(22, 24, 34), alpha));
             float noteSize = scaled(9.5f);
             getSemiBoldFont().drawCenteredText(matrixStack, "♫", coverX + coverSize / 2f,
-                    coverY + (coverSize - noteSize) / 2f, noteSize, UIColors.textColor(alpha));
+                    coverY + (coverSize - noteSize) / 2f, noteSize, UIColors.primary(alpha));
         }
 
         float infoX = coverX + coverSize + scaled(6f);
@@ -124,11 +124,11 @@ public class MediaPlayerWidget extends Widget {
         getMediumFont().drawText(matrixStack, timeStr, infoX, barY - timeSize - scaled(1.8f), timeSize, UIColors.inactiveTextColor(alpha));
 
         smoothProgress = smoothProgress + (media.getProgress() - smoothProgress) * 0.25f;
-        RenderUtil.RECT.draw(matrixStack, infoX, barY, barW, barH, barH * 0.5f, UIColors.backgroundBlur(alpha));
+        float barR = scaled(1f);
+        RenderUtil.RECT.draw(matrixStack, infoX, barY, barW, barH, barR, ColorUtil.setAlpha(new Color(24, 26, 36), alpha));
         if (durMs > 0L) {
             float filledW = Math.max(barH, barW * MathHelper.clamp(smoothProgress, 0f, 1f));
-            RenderUtil.GRADIENT_RECT.draw(matrixStack, infoX, barY, filledW, barH, barH * 0.5f,
-                    UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha), UIColors.secondary(alpha));
+            RenderUtil.RECT.draw(matrixStack, infoX, barY, filledW, barH, barR, UIColors.primary(alpha));
         }
 
         getDraggable().setWidth(width);
@@ -141,11 +141,11 @@ public class MediaPlayerWidget extends Widget {
         boolean hovered = mc.currentScreen != null && MouseUtil.isHovered(mouseX, mouseY, x, y, size, size);
 
         Color bg = accent
-                ? ColorUtil.setAlpha(UIColors.primary(), (int) ((hovered ? 195 : 140) * (alpha / 255f)))
-                : ColorUtil.setAlpha(UIColors.backgroundBlur(), (int) ((hovered ? 210 : 145) * (alpha / 255f)));
+                ? ColorUtil.setAlpha(UIColors.primary(), (int) ((hovered ? 215 : 165) * (alpha / 255f)))
+                : ColorUtil.setAlpha(hovered ? new Color(34, 37, 50) : new Color(22, 24, 34), (int) (alpha * 0.92f));
 
-        RenderUtil.RECT.draw(matrixStack, x, y, size, size, size * 0.35f, bg);
-        float iconSize = size * 0.56f;
+        RenderUtil.RECT.draw(matrixStack, x, y, size, size, scaled(2f), bg);
+        float iconSize = size * 0.54f;
         Fonts.ICONS.drawCenteredText(matrixStack, glyph, x + size / 2f, y + size / 2f - iconSize / 2f, iconSize, UIColors.textColor(alpha));
     }
 

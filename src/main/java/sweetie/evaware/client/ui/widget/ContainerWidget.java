@@ -64,23 +64,27 @@ public abstract class ContainerWidget extends Widget {
 
         float animHeight = (float) heightAnimation.getValue();
         float animWidth = (float) widthAnimation.getValue();
-        float offset = getOffset() * 1.2f;
-        float round = getGap() * 2f;
+        float offset = getOffset() * 1.15f;
+        float round = scaled(3.5f);
 
         int alpha = fullAlpha();
 
         float headerSize = getFontSize(true);
-        float headerWidth = getMediumFont().getWidth(getName(), headerSize);
+        float headerWidth = getSemiBoldFont().getWidth(getName(), headerSize);
 
         width = headerWidth + getOffset() * 4.5f;
         height = getDefaultHeight();
 
-        drawGlassCard(matrixStack, x, y, animWidth, animHeight, round, alpha, true);
-        getSemiBoldFont().drawCenteredGradientText(matrixStack, getName(), x + animWidth / 2f, y + getDefaultHeight() / 2f - headerSize / 2f, headerSize, UIColors.primary(alpha), UIColors.secondary(alpha), headerWidth / 4f);
+        drawGlassCard(matrixStack, x, y, animWidth, animHeight, round, alpha, false);
+
+        float dotW = scaled(1.6f);
+        float headerTextY = y + getDefaultHeight() / 2f - headerSize / 2f;
+        RenderUtil.RECT.draw(matrixStack, x + offset, headerTextY + scaled(0.5f), dotW, Math.max(2f, headerSize - scaled(1f)), 0f, UIColors.primary(alpha));
+        getSemiBoldFont().drawText(matrixStack, getName(), x + offset + dotW + scaled(3.5f), headerTextY, headerSize, UIColors.textColor(alpha));
 
         if (containerHeight > 1f) {
-            RenderUtil.RECT.draw(matrixStack, x + offset, y + getDefaultHeight(), Math.max(1f, animWidth - offset * 2f), Math.max(0.75f, scaled(0.8f)), 0f,
-                    ColorUtil.setAlpha(UIColors.inactiveTextColor(), (int) (alpha * 0.25f)));
+            RenderUtil.RECT.draw(matrixStack, x + scaled(1f), y + getDefaultHeight(), Math.max(1f, animWidth - scaled(2f)), Math.max(0.75f, scaled(0.75f)), 0f,
+                    ColorUtil.setAlpha(new Color(38, 41, 54), alpha));
         }
 
         ScissorUtil.start(matrixStack, x, y, animWidth, animHeight);
@@ -96,15 +100,15 @@ public abstract class ContainerWidget extends Widget {
             String first = containerElement.getFirst();
             String second = containerElement.getSecond().text();
             float anim = (float) containerElement.getAnimation().getValue();
-            float slide = scaled(2f) * (1f - anim);
+            float slide = scaled(1.5f) * (1f - anim);
             int elementAlpha = (int) (anim * showAnimation.getValue() * 255f);
             getMediumFont().drawText(matrixStack, first, xFirst, elementY - slide, elementSize, UIColors.textColor(elementAlpha));
 
             float secondWidth = getMediumFont().getWidth(second, elementSize);
-            Color pillTint = ColorUtil.setAlpha(containerElement.getSecond().color, (int) (elementAlpha * 0.16f));
-            RenderUtil.RECT.draw(matrixStack, xSecondBase - secondWidth - scaled(3f), elementY - slide - scaled(1f),
-                    secondWidth + scaled(5f), elementSize + scaled(2f), scaled(2.5f), pillTint);
-            getMediumFont().drawText(matrixStack, second, xSecondBase - secondWidth - scaled(0.5f), elementY - slide, elementSize, ColorUtil.setAlpha(containerElement.getSecond().color, elementAlpha));
+            Color secondCol = containerElement.getSecond().color.equals(Color.WHITE) || containerElement.getSecond().color.equals(UIColors.textColor())
+                    ? UIColors.inactiveTextColor(elementAlpha)
+                    : ColorUtil.setAlpha(containerElement.getSecond().color, elementAlpha);
+            getMediumFont().drawText(matrixStack, second, xSecondBase - secondWidth, elementY - slide, elementSize, secondCol);
 
             float addition = elementSize + getGap() * 1.15f;
             elementY += addition * anim;

@@ -6,6 +6,8 @@ import com.google.gson.reflect.TypeToken;
 import lombok.Getter;
 import sweetie.evaware.api.module.Module;
 import sweetie.evaware.api.system.backend.ClientInfo;
+import sweetie.evaware.client.ui.widget.Widget;
+import sweetie.evaware.client.ui.widget.WidgetManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -60,6 +62,14 @@ public class DraggableManager {
                         if (currentDraggable != null) {
                             currentDraggable.setX(draggable.getX());
                             currentDraggable.setY(draggable.getY());
+                            if (draggable.getScale() >= 0.4f && draggable.getScale() <= 2.5f) {
+                                currentDraggable.setScale(draggable.getScale());
+                                for (Widget w : WidgetManager.getInstance().getWidgets()) {
+                                    if (w.getDraggable() == currentDraggable && Math.abs(w.getWidgetScale() - 1.0f) < 1e-4f) {
+                                        w.setWidgetScale(draggable.getScale());
+                                    }
+                                }
+                            }
                             draggables.put(name, currentDraggable);
                         }
                     }

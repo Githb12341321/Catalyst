@@ -38,7 +38,7 @@ fn main() -> eframe::Result {
     });
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([640.0, 476.0])
+            .with_inner_size([880.0, 650.0])
             .with_decorations(false)
             .with_transparent(true)
             .with_resizable(false)
@@ -202,6 +202,7 @@ struct CatalystLoaderApp {
 impl CatalystLoaderApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         setup_cyrillic_fonts(&cc.egui_ctx);
+        cc.egui_ctx.set_zoom_factor(1.35);
         let mut config = load_config();
         if config.language.is_empty() {
             config.language = "RU".to_string();

@@ -11,7 +11,11 @@ import sweetie.evaware.api.module.setting.RunSetting;
 import sweetie.evaware.api.utils.render.KawaseBlurProgram;
 import sweetie.evaware.client.services.RenderService;
 import sweetie.evaware.client.ui.theme.ThemeEditor;
+import sweetie.evaware.client.ui.widget.Widget;
 import sweetie.evaware.client.ui.widget.WidgetManager;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @ModuleRegister(name = "Interface", category = Category.RENDER)
 public class InterfaceModule extends Module {
@@ -32,16 +36,29 @@ public class InterfaceModule extends Module {
     public static float getOffset() { return getInstance().offset.getValue(); }
 
     public void init() {
+        List<SliderSetting> widgetScaleSettings = new ArrayList<>();
         widgets.value(WidgetManager.getInstance().getWidgets().stream()
                 .map(widget -> {
                     BooleanSetting setting = new BooleanSetting(widget.getName()).value(widget.isEnabled());
                     setting.onAction(() -> widget.setEnabled(setting.getValue()));
+
+                    SliderSetting scaleSetting = new SliderSetting(widget.getName() + " scale")
+                            .value(1.0f)
+                            .range(0.5f, 2.0f)
+                            .step(0.05f);
+                    scaleSetting.onAction(() -> widget.getDraggable().setScale(scaleSetting.getValue()));
+                    widget.setScaleSetting(scaleSetting);
+                    widgetScaleSettings.add(scaleSetting);
+
                     return setting;
                 })
                 .toList());
 
         addSettings(widgets, themes,
                 scale, glassy, passes, offset);
+        for (SliderSetting scaleSetting : widgetScaleSettings) {
+            addSettings(scaleSetting);
+        }
     }
 
     @Override

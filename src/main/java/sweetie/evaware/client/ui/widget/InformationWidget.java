@@ -27,10 +27,10 @@ public abstract class InformationWidget extends Widget {
         float valueWidth = getMediumFont().getWidth(valueText, fontSize);
 
         float padX = scaled(4.5f);
-        float padY = scaled(3.2f);
+        float padY = scaled(3.0f);
         float backgroundWidth = padX * 2f + iconGap + nameWidth + valueWidth;
         float backgroundHeight = fontSize + padY * 2f;
-        float round = backgroundHeight * 0.36f;
+        float round = scaled(3.0f);
 
         float contentX = x + padX;
         float textY = y + padY;
@@ -38,11 +38,11 @@ public abstract class InformationWidget extends Widget {
         drawGlassCard(matrixStack, x, y, backgroundWidth, backgroundHeight, round, 255, false);
 
         if (icon != null) {
-            Fonts.ICONS.drawGradientText(matrixStack, icon.getLetter(), contentX, y + (backgroundHeight - iconSize) / 2f,
-                    iconSize, UIColors.primary(), UIColors.secondary(), iconSize);
+            Fonts.ICONS.drawText(matrixStack, icon.getLetter(), contentX, y + (backgroundHeight - iconSize) / 2f,
+                    iconSize, UIColors.primary());
         }
 
-        getSemiBoldFont().drawGradientText(matrixStack, getName(), contentX + iconGap, textY, fontSize, UIColors.primary(), UIColors.secondary(), Math.max(scaled(6f), nameWidth / 3f));
+        getSemiBoldFont().drawText(matrixStack, getName(), contentX + iconGap, textY, fontSize, UIColors.inactiveTextColor());
         getMediumFont().drawText(matrixStack, valueText, contentX + iconGap + nameWidth, textY, fontSize, UIColors.textColor());
 
         getDraggable().setWidth(backgroundWidth);

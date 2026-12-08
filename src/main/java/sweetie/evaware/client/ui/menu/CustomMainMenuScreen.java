@@ -104,15 +104,15 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
         profileHover.run(hovered ? 1.0 : 0.0, 200, Easing.EXPO_OUT, true);
         float hover = (float) profileHover.getValue();
 
-        Color fill = UIColors.blur((int) ((165 + 45 * hover) * openAnim));
+        Color fill = ColorUtil.setAlpha(new Color(14, 15, 21), (int) ((215 + 25 * hover) * openAnim));
         Color border = ColorUtil.setAlpha(
-                ColorUtil.interpolate(UIColors.textColor(), UIColors.primary(), 0.35f + 0.65f * hover),
-                (int) ((32 + 95 * hover) * openAnim)
+                ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), hover),
+                (int) ((185 + 60 * hover) * openAnim)
         );
-        MenuBackground.drawGlassSurface(matrices, profileX, profileY, profileW, profileH, 7f, fill, border);
+        MenuBackground.drawGlassSurface(matrices, profileX, profileY, profileW, profileH, 3.5f, fill, border);
 
         Identifier skin = MenuBackground.getSkinTexture(username, uuid);
-        RenderUtil.TEXTURE_RECT.drawHead(matrices, skin, profileX + padX, profileY + padY, headSize, headSize, 1.5f, 3.5f, ColorUtil.setAlpha(Color.WHITE, alpha));
+        RenderUtil.TEXTURE_RECT.drawHead(matrices, skin, profileX + padX, profileY + padY, headSize, headSize, 1.5f, 2f, ColorUtil.setAlpha(Color.WHITE, alpha));
 
         float textX = profileX + padX + headSize + 7f;
         float nameY = profileY + padY + 1.5f;
@@ -142,24 +142,21 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
         themeHover.run(hovered ? 1.0 : 0.0, 200, Easing.EXPO_OUT, true);
         float hover = (float) themeHover.getValue();
 
-        Color fill = UIColors.blur((int) ((160 + 45 * hover) * openAnim));
+        Color fill = ColorUtil.setAlpha(new Color(14, 15, 21), (int) ((215 + 25 * hover) * openAnim));
         Color border = ColorUtil.setAlpha(
-                ColorUtil.interpolate(UIColors.textColor(), UIColors.primary(), 0.35f + 0.65f * hover),
-                (int) ((32 + 95 * hover) * openAnim)
+                ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), hover),
+                (int) ((185 + 60 * hover) * openAnim)
         );
-        MenuBackground.drawGlassSurface(matrices, themeX, themeY, themeW, themeH, 6.5f, fill, border);
+        MenuBackground.drawGlassSurface(matrices, themeX, themeY, themeW, themeH, 3.5f, fill, border);
 
-        float dotSize = 6f;
-        RenderUtil.GRADIENT_RECT.draw(
+        float dotSize = 5.5f;
+        RenderUtil.RECT.draw(
                 matrices,
                 themeX + padX,
                 themeY + themeH * 0.5f - dotSize * 0.5f,
                 dotSize,
                 dotSize,
-                dotSize * 0.5f,
-                UIColors.primary(alpha),
-                UIColors.secondary(alpha),
-                UIColors.secondary(alpha),
+                1.5f,
                 UIColors.primary(alpha)
         );
         Fonts.SF_MEDIUM.drawText(matrices, label, themeX + padX + dotSize + 5f, themeY + padY, fontSize, UIColors.textColor(alpha));
@@ -169,22 +166,22 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
         float cardW = MathHelper.clamp(sw * 0.30f, 198f, 248f);
         float pad = 14f;
         float btnH = MathHelper.clamp(sh * 0.082f, 23f, 29f);
-        float gap = 6.5f;
+        float gap = 6f;
         float headerH = 38f;
         float cardH = pad + headerH + gap + btnH * 4f + gap * 3f + pad;
 
         float cardX = (sw - cardW) * 0.5f;
         float cardY = (sh - cardH) * 0.5f + (1f - openAnim) * 14f;
-        float round = 11f;
+        float round = 5f;
 
-        MenuBackground.drawGlassCard(matrices, cardX, cardY, cardW, cardH, round, (int) (185 * openAnim), (int) (46 * openAnim));
+        MenuBackground.drawGlassCard(matrices, cardX, cardY, cardW, cardH, round, (int) (232 * openAnim), (int) (210 * openAnim));
 
-        float titleSize = 18.5f;
-        float subSize = 7.2f;
+        float titleSize = 18.0f;
+        float subSize = 7.0f;
         String brand = ClientInfo.NAME;
         float brandW = Fonts.PS_BOLD.getWidth(brand, titleSize);
-        float iconSize = 16.5f;
-        float brandGap = 5.5f;
+        float iconSize = 16.0f;
+        float brandGap = 6f;
         float totalBrandW = iconSize + brandGap + brandW;
         float titleX = cardX + cardW * 0.5f;
         float brandStartX = titleX - totalBrandW * 0.5f;
@@ -200,10 +197,13 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
                 0f, 0f, 1f, 1f,
                 FileUtil.getImage("interface/logo")
         );
-        Fonts.PS_BOLD.drawGradientText(matrices, brand, brandStartX + iconSize + brandGap, titleY, titleSize, UIColors.primary(alpha), UIColors.secondary(alpha), brandW / 3.5f);
+        Fonts.PS_BOLD.drawText(matrices, brand, brandStartX + iconSize + brandGap, titleY, titleSize, ColorUtil.setAlpha(Color.WHITE, alpha));
 
-        String subtitle = "Minecraft 1.21.11  •  v" + ClientInfo.VERSION;
+        String subtitle = "Minecraft 1.21.11  /  v" + ClientInfo.VERSION;
         Fonts.SF_REGULAR.drawCenteredText(matrices, subtitle, titleX, titleY + titleSize + 3.5f, subSize, UIColors.inactiveTextColor(alpha));
+
+        RenderUtil.RECT.draw(matrices, cardX + pad, cardY + pad + headerH, cardW - pad * 2f, 0.75f, 0f,
+                ColorUtil.setAlpha(new Color(36, 39, 52), alpha));
 
         float innerX = cardX + pad;
         float innerW = cardW - pad * 2f;
@@ -245,31 +245,34 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
         buttonHovers[index].run(hovered ? 1.0 : 0.0, 200, Easing.EXPO_OUT, true);
         float hover = (float) buttonHovers[index].getValue();
 
-        float round = Math.min(h * 0.30f, 7f);
+        float round = 3.5f;
         Color accent = danger ? UIColors.negativeColor() : UIColors.primary();
-        Color baseFill = UIColors.widgetBlur((int) ((165 + 40 * hover) * openAnim));
-        Color hoveredFill = ColorUtil.interpolate(baseFill, ColorUtil.setAlpha(accent, (int) (185 * openAnim)), 0.24f * hover);
-        Color border = ColorUtil.setAlpha(accent, (int) ((22 + 125 * hover) * openAnim));
+        Color baseFill = ColorUtil.setAlpha(new Color(18, 20, 28), (int) (235 * openAnim));
+        Color hoveredFill = ColorUtil.interpolate(baseFill, ColorUtil.setAlpha(new Color(28, 31, 44), (int) (245 * openAnim)), hover);
+        Color border = ColorUtil.setAlpha(
+                ColorUtil.interpolate(new Color(38, 41, 54), accent, 0.7f * hover),
+                (int) ((195 + 55 * hover) * openAnim)
+        );
 
         MenuBackground.drawGlassSurface(matrices, x, y, w, h, round, hoveredFill, border);
 
         if (hover > 0.03f) {
-            float barH = h * (0.38f + 0.24f * hover);
+            float barH = h * (0.45f + 0.25f * hover);
             RenderUtil.RECT.draw(
                     matrices,
-                    x + 2.5f,
+                    x,
                     y + h * 0.5f - barH * 0.5f,
-                    1.8f,
+                    1.6f,
                     barH,
-                    0.9f,
-                    ColorUtil.setAlpha(accent, (int) (220 * hover * openAnim))
+                    0f,
+                    ColorUtil.setAlpha(accent, (int) (235 * hover * openAnim))
             );
         }
 
         float fontSize = MathHelper.clamp(h * 0.34f, 7.8f, 9.5f);
         float iconSize = fontSize * 1.12f;
         float padX = 10f;
-        Color iconColor = ColorUtil.interpolate(UIColors.inactiveTextColor(alpha), ColorUtil.setAlpha(accent, alpha), 0.35f + 0.65f * hover);
+        Color iconColor = ColorUtil.interpolate(UIColors.inactiveTextColor(alpha), ColorUtil.setAlpha(accent, alpha), 0.25f + 0.75f * hover);
         Color textColor = ColorUtil.interpolate(UIColors.textColor(alpha), Color.WHITE, 0.35f * hover);
 
         if (badge != null && !badge.isEmpty()) {
@@ -280,15 +283,15 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
             float badgeTextW = Fonts.SF_REGULAR.getWidth(badge, badgeSize);
             float badgePadX = 5f;
             float badgeW = badgeTextW + badgePadX * 2f + 1f;
-            float badgeH = badgeSize + 5f;
+            float badgeH = badgeSize + 4.5f;
             float maxBadgeW = w * 0.42f;
             if (badgeW > maxBadgeW) {
                 badgeW = maxBadgeW;
             }
             float bx = x + w - badgeW - 7f;
             float by = y + h * 0.5f - badgeH * 0.5f;
-            RenderUtil.RECT.draw(matrices, bx, by, badgeW, badgeH, badgeH * 0.45f, UIColors.primary((int) (42 * openAnim)));
-            Fonts.SF_REGULAR.drawWrap(matrices, badge, bx + badgePadX, by + badgeH * 0.5f - badgeSize * 0.5f, badgeW - badgePadX * 2f, badgeSize, UIColors.primary(alpha), 12f, java.time.Duration.ofSeconds(2), java.time.Duration.ofSeconds(1));
+            RenderUtil.RECT.draw(matrices, bx, by, badgeW, badgeH, 2.5f, ColorUtil.setAlpha(new Color(26, 29, 40), (int) (230 * openAnim)));
+            Fonts.SF_REGULAR.drawWrap(matrices, badge, bx + badgePadX, by + badgeH * 0.5f - badgeSize * 0.5f, badgeW - badgePadX * 2f, badgeSize, UIColors.inactiveTextColor(alpha), 12f, java.time.Duration.ofSeconds(2), java.time.Duration.ofSeconds(1));
         } else {
             float iconW = Fonts.ICONS.getWidth(icon.getLetter(), iconSize);
             float labelW = Fonts.PS_MEDIUM.getWidth(label, fontSize);
@@ -301,7 +304,7 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
 
     private void renderFooter(MatrixStack matrices, float sw, float sh, int alpha) {
         String currentUser = mc.getSession() != null ? mc.getSession().getUsername() : "Player";
-        String footer = ClientInfo.NAME + " " + ClientInfo.VERSION + "  •  Session: " + currentUser;
+        String footer = ClientInfo.NAME + " " + ClientInfo.VERSION + "  /  " + currentUser;
         Fonts.SF_REGULAR.drawCenteredText(matrices, footer, sw * 0.5f, sh - 15f, 7f, UIColors.inactiveTextColor((int) (alpha * 0.78f)));
     }
 

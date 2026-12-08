@@ -67,7 +67,7 @@ public class ArmorWidget extends Widget {
 
         updateDraggable(currentHeight, currentWidth);
 
-        drawGlassCard(matrixStack, x, y, currentWidth, currentHeight, scaled(5.5f), 255, !isVertical);
+        drawGlassCard(matrixStack, x, y, currentWidth, currentHeight, scaled(3.5f), 255, false);
 
         // DrawContext defers item rendering until GuiRenderer runs, while EvaRenderer is
         // normally flushed afterwards. Flush the background now so it cannot cover the

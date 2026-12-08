@@ -121,7 +121,7 @@ public class AltManagerScreen extends Screen implements QuickImports {
         float panelX = (sw - panelW) * 0.5f;
         float panelY = (sh - panelH) * 0.5f + (1f - openAnim) * 14f;
 
-        MenuBackground.drawGlassCard(matrices, panelX, panelY, panelW, panelH, 11f, (int) (188 * openAnim), (int) (46 * openAnim));
+        MenuBackground.drawGlassCard(matrices, panelX, panelY, panelW, panelH, 5f, (int) (232 * openAnim), (int) (210 * openAnim));
 
         float pad = 12f;
         float headerH = 26f;
@@ -160,26 +160,26 @@ public class AltManagerScreen extends Screen implements QuickImports {
         float bh = (float) backHover.getValue();
 
         MenuBackground.drawGlassSurface(
-                matrices, backX, backY, backW, backH, 6f,
-                UIColors.widgetBlur((int) ((165 + 45 * bh) * openAnim)),
-                ColorUtil.setAlpha(UIColors.primary(), (int) ((28 + 115 * bh) * openAnim))
+                matrices, backX, backY, backW, backH, 3.5f,
+                ColorUtil.setAlpha(new Color(18, 20, 28), (int) ((220 + 25 * bh) * openAnim)),
+                ColorUtil.setAlpha(ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), bh), (int) (215 * openAnim))
         );
         Fonts.SF_MEDIUM.drawCenteredText(matrices, "< Back", backX + backW * 0.5f, backY + backH * 0.5f - 3.8f, 7.6f, UIColors.textColor(alpha));
 
         String title = "Alt Manager";
-        float titleSize = 12f;
+        float titleSize = 11.5f;
         float titleX = backX + backW + 10f;
         float titleY = y + headerH * 0.5f - titleSize * 0.5f;
-        Fonts.PS_BOLD.drawGradientText(matrices, title, titleX, titleY, titleSize, UIColors.primary(alpha), UIColors.secondary(alpha), 25f);
+        Fonts.PS_BOLD.drawText(matrices, title, titleX, titleY, titleSize, UIColors.textColor(alpha));
 
         int count = AltManager.getInstance().getAccounts().size();
         String countText = count + (count == 1 ? " alt" : " alts");
         float countX = titleX + Fonts.PS_BOLD.getWidth(title, titleSize) + 8f;
         float countW = Fonts.SF_REGULAR.getWidth(countText, 7f) + 10f;
-        float countH = 14f;
+        float countH = 13.5f;
         float countY = y + headerH * 0.5f - countH * 0.5f;
-        RenderUtil.RECT.draw(matrices, countX, countY, countW, countH, 5f, UIColors.primary((int) (42 * openAnim)));
-        Fonts.SF_REGULAR.drawCenteredText(matrices, countText, countX + countW * 0.5f, countY + countH * 0.5f - 3.5f, 7f, UIColors.primary(alpha));
+        RenderUtil.RECT.draw(matrices, countX, countY, countW, countH, 2.5f, ColorUtil.setAlpha(new Color(24, 27, 37), (int) (230 * openAnim)));
+        Fonts.SF_REGULAR.drawCenteredText(matrices, countText, countX + countW * 0.5f, countY + countH * 0.5f - 3.5f, 7f, UIColors.inactiveTextColor(alpha));
 
         float searchW = MathHelper.clamp(panelW * 0.27f, 92f, 138f);
         float searchH = headerH - 5f;
@@ -298,9 +298,9 @@ public class AltManagerScreen extends Screen implements QuickImports {
     private void renderRightPanel(MatrixStack matrices, float x, float y, float w, float h, int mouseX, int mouseY, float openAnim, int alpha) {
         float sessionH = 42f;
         MenuBackground.drawGlassSurface(
-                matrices, x, y, w, sessionH, 8f,
-                UIColors.widgetBlur((int) (155 * openAnim)),
-                UIColors.primary((int) (45 * openAnim))
+                matrices, x, y, w, sessionH, 4f,
+                ColorUtil.setAlpha(new Color(16, 18, 25), (int) (228 * openAnim)),
+                ColorUtil.setAlpha(new Color(38, 41, 54), (int) (210 * openAnim))
         );
 
         String activeName = mc.getSession() != null ? mc.getSession().getUsername() : "Player";
@@ -337,10 +337,10 @@ public class AltManagerScreen extends Screen implements QuickImports {
             float tAnim = (float) tabHovers[i].getValue();
 
             Color fill = selected
-                    ? UIColors.primary((int) (185 * openAnim))
-                    : ColorUtil.interpolate(UIColors.widgetBlur((int) (145 * openAnim)), UIColors.primary((int) (120 * openAnim)), tAnim);
-            Color border = UIColors.primary((int) ((selected ? 180 : 30 + 60 * tAnim) * openAnim));
-            MenuBackground.drawGlassSurface(matrices, tx, tabY, tabW, tabH, 5.5f, fill, border);
+                    ? UIColors.primary((int) (205 * openAnim))
+                    : ColorUtil.interpolate(ColorUtil.setAlpha(new Color(18, 20, 28), (int) (225 * openAnim)), UIColors.primary((int) (110 * openAnim)), tAnim);
+            Color border = ColorUtil.setAlpha(ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), selected ? 1f : tAnim), (int) (215 * openAnim));
+            MenuBackground.drawGlassSurface(matrices, tx, tabY, tabW, tabH, 3.5f, fill, border);
 
             Color txtColor = selected ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.textColor(alpha);
             Fonts.PS_MEDIUM.drawCenteredText(matrices, tabs[i].label, tx + tabW * 0.5f, tabY + tabH * 0.5f - 3.8f, 7.6f, txtColor);
@@ -351,9 +351,9 @@ public class AltManagerScreen extends Screen implements QuickImports {
         float formH = Math.max(60f, y + h - statusH - 6f - formY);
 
         MenuBackground.drawGlassSurface(
-                matrices, x, formY, w, formH, 8f,
-                UIColors.widgetBlur((int) (140 * openAnim)),
-                UIColors.textColor((int) (20 * openAnim))
+                matrices, x, formY, w, formH, 4f,
+                ColorUtil.setAlpha(new Color(16, 18, 25), (int) (225 * openAnim)),
+                ColorUtil.setAlpha(new Color(36, 39, 52), (int) (205 * openAnim))
         );
 
         renderAuthTabContent(matrices, x + 8f, formY + 8f, w - 16f, formH - 16f, mouseX, mouseY, openAnim, alpha);

@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sweetie.evaware.api.event.events.render.Render2DEvent;
 import sweetie.evaware.api.utils.render.KawaseBlurProgram;
+import sweetie.evaware.client.features.modules.render.CrosshairModule;
 import sweetie.evaware.client.features.modules.render.InterfaceModule;
 import sweetie.evaware.client.features.modules.render.RemovalsModule;
 
@@ -37,6 +38,13 @@ public class MixinInGameHud {
         if (MinecraftClient.getInstance().player == null) return;
 
         if (RemovalsModule.getInstance().isScoreboard()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+    private void renderCrosshair(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (CrosshairModule.getInstance().shouldReplaceVanilla()) {
             ci.cancel();
         }
     }

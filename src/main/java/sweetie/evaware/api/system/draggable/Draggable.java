@@ -30,6 +30,9 @@ public class Draggable implements QuickImports {
     @Expose
     @SerializedName("name")
     private final String name;
+    @Expose
+    @SerializedName("scale")
+    private float scale = 1.0f;
     private final Module module;
 
     public Draggable(Module module, String name, float initialXVal, float initialYVal) {

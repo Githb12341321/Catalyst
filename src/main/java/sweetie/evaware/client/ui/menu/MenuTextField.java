@@ -60,12 +60,12 @@ public class MenuTextField implements QuickImports {
         float focusAnim = (float) focusAnimation.getValue();
 
         int a = MathHelper.clamp((int) (alphaRatio * 255f), 0, 255);
-        float round = Math.min(height * 0.30f, 7f);
+        float round = 3.5f;
 
-        Color fill = UIColors.widgetBlur(Math.max(120, (int) ((170 + 35 * focusAnim) * alphaRatio)));
+        Color fill = ColorUtil.setAlpha(new Color(16, 18, 25), (int) (232 * alphaRatio));
         Color border = ColorUtil.setAlpha(
-                ColorUtil.interpolate(UIColors.inactiveTextColor(), UIColors.primary(), 0.25f + 0.75f * focusAnim),
-                (int) ((35 + 145 * focusAnim) * alphaRatio)
+                ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), focusAnim),
+                (int) ((190 + 55 * focusAnim) * alphaRatio)
         );
         MenuBackground.drawGlassSurface(matrices, x, y, width, height, round, fill, border);
 
