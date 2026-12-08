@@ -101,6 +101,14 @@ public class SwingAnimationModule extends Module {
                 boolean bl2 = CrossbowItem.isCharged(item);
                 boolean bl3 = arm == Arm.RIGHT;
                 int i = bl3 ? 1 : -1;
+                ViewModelModule viewModel = ViewModelModule.getInstance();
+                if (viewModel.isEnabled()) {
+                    if (bl3) {
+                        matrices.translate(viewModel.rightX.getValue().doubleValue(), viewModel.rightY.getValue().doubleValue(), viewModel.rightZ.getValue().doubleValue());
+                    } else {
+                        matrices.translate(-viewModel.leftX.getValue().doubleValue(), viewModel.leftY.getValue().doubleValue(), viewModel.leftZ.getValue().doubleValue());
+                    }
+                }
                 if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
                     this.applyEquipOffset(matrices, arm, equipProgress);
                     matrices.translate((float) i * -0.4785682F, -0.094387F, 0.05731531F);
@@ -135,6 +143,7 @@ public class SwingAnimationModule extends Module {
                         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) i * 10.0F));
                     }
                 }
+                applyViewModelScale(matrices, bl3);
                 this.renderItem(player, item, bl3 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, matrices, queue, light);
             } else {
                 boolean bl2 = arm == Arm.RIGHT;
@@ -228,6 +237,7 @@ public class SwingAnimationModule extends Module {
                         this.applySwingOffset(matrices, arm, swingProgress);
                     }
                 }
+                applyViewModelScale(matrices, bl2);
                 this.renderItem(player, item, bl2 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, matrices, queue, light);
             }
 
@@ -285,6 +295,15 @@ public class SwingAnimationModule extends Module {
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) i * g * -20.0F));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(g * -80.0F));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) i * -45.0F));
+    }
+
+    private void applyViewModelScale(MatrixStack matrices, boolean rightArm) {
+        ViewModelModule viewModel = ViewModelModule.getInstance();
+        if (!viewModel.isEnabled()) return;
+        float scale = rightArm ? viewModel.rightScale.getValue() : viewModel.leftScale.getValue();
+        if (Math.abs(scale - 1.0f) > 1e-4f) {
+            matrices.scale(scale, scale, scale);
+        }
     }
 
     public void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext renderMode, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {

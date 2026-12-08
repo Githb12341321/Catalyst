@@ -11,6 +11,7 @@ import sweetie.evaware.api.event.events.client.KeyEvent;
 import sweetie.evaware.api.system.backend.SharedClass;
 import sweetie.evaware.api.system.draggable.DraggableManager;
 import sweetie.evaware.client.features.modules.render.InterfaceModule;
+import sweetie.evaware.client.features.modules.render.ViewModelModule;
 import sweetie.evaware.client.ui.clickgui.ScreenClickGUI;
 import sweetie.evaware.client.ui.widget.WidgetManager;
 
@@ -32,13 +33,21 @@ public class MixinMouse {
 
         MinecraftClient mc = MinecraftClient.getInstance();
         boolean menuReleased = false;
-        if (InterfaceModule.getInstance().isEnabled() && mc.currentScreen != null) {
+        boolean viewModelReleased = false;
+        if (mc.currentScreen != null) {
             if (action == 0) {
-                menuReleased = WidgetManager.getInstance().handleRelease(button);
+                if (InterfaceModule.getInstance().isEnabled()) {
+                    menuReleased = WidgetManager.getInstance().handleRelease(button);
+                }
+                viewModelReleased = ViewModelModule.getInstance().handleChatRelease(button);
             } else if (action == 1) {
                 double mouseX = mc.mouse.getX() / mc.getWindow().getScaleFactor();
                 double mouseY = mc.mouse.getY() / mc.getWindow().getScaleFactor();
-                if (WidgetManager.getInstance().handleClick(mouseX, mouseY, button)) {
+                if (InterfaceModule.getInstance().isEnabled() && WidgetManager.getInstance().handleClick(mouseX, mouseY, button)) {
+                    ci.cancel();
+                    return;
+                }
+                if (ViewModelModule.getInstance().handleChatClick(mouseX, mouseY, button)) {
                     ci.cancel();
                     return;
                 }
@@ -55,7 +64,35 @@ public class MixinMouse {
             }
         });
 
-        if (menuReleased) {
+        if (menuReleased || viewModelReleased) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "onCursorPos", at = @At("HEAD"))
+    private void cursorPosHook(long window, double x, double y, CallbackInfo ci) {
+        if (SharedClass.player() == null) return;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getWindow() != null && ViewModelModule.getInstance().isDragging()) {
+            double mouseX = x / mc.getWindow().getScaleFactor();
+            double mouseY = y / mc.getWindow().getScaleFactor();
+            ViewModelModule.getInstance().handleChatDrag(mouseX, mouseY);
+        }
+    }
+
+    @Inject(method = "onMouseScroll", at = @At("HEAD"), cancellable = true)
+    private void mouseScrollHook(long window, double horizontal, double vertical, CallbackInfo ci) {
+        if (SharedClass.player() == null) return;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.currentScreen == null || mc.getWindow() == null) return;
+
+        double mouseX = mc.mouse.getX() / mc.getWindow().getScaleFactor();
+        double mouseY = mc.mouse.getY() / mc.getWindow().getScaleFactor();
+        if (InterfaceModule.getInstance().isEnabled() && WidgetManager.getInstance().handleScroll(mouseX, mouseY, vertical)) {
+            ci.cancel();
+            return;
+        }
+        if (ViewModelModule.getInstance().handleChatScroll(mouseX, mouseY, vertical)) {
             ci.cancel();
         }
     }
