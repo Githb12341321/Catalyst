@@ -39,6 +39,8 @@ public class MediaPlayerModule extends Module {
     @Getter private static final MediaPlayerModule instance = new MediaPlayerModule();
 
     public final BooleanSetting showPlayer = new BooleanSetting("Show player").value(true);
+    public final BooleanSetting videoPreview = new BooleanSetting("Video preview").value(true)
+            .setVisible(showPlayer::getValue);
     public final BooleanSetting aroundPlayer = new BooleanSetting("Around player").value(true);
     public final BooleanSetting orbitFirstPerson = new BooleanSetting("Orbit 1st person").value(false)
             .setVisible(aroundPlayer::getValue);
@@ -58,7 +60,7 @@ public class MediaPlayerModule extends Module {
 
     public MediaPlayerModule() {
         addSettings(
-                showPlayer, aroundPlayer, orbitFirstPerson, wordFont, orbitRadius, orbitSpeed, textScale,
+                showPlayer, videoPreview, aroundPlayer, orbitFirstPerson, wordFont, orbitRadius, orbitSpeed, textScale,
                 beatPulse, playPauseBtn, nextTrackBtn, prevTrackBtn
         );
         setEnabled(true);

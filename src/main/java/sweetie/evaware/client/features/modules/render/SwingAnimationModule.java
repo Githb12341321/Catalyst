@@ -25,7 +25,11 @@ import sweetie.evaware.client.features.modules.combat.AuraModule;
 public class SwingAnimationModule extends Module {
     @Getter private static final SwingAnimationModule instance = new SwingAnimationModule();
 
-    public final ModeSetting mode = new ModeSetting("Mode").value("Phonk").values("Phonk", "Spin", "Mode 1", "Mode 2", "Mode 3", "Mode 4", "Mode 5");
+    public final ModeSetting mode = new ModeSetting("Mode").value("Phonk").values(
+            "Phonk", "Spin", "Swipe", "Smooth", "Exhibition", "Sigma", "Astolfo",
+            "Bonk", "Punch", "Twist", "Wave", "Down", "Uppercut", "Helicopter", "Barrel",
+            "Mode 1", "Mode 2", "Mode 3", "Mode 4", "Mode 5"
+    );
     private final BooleanSetting auraOnly = new BooleanSetting("Only with aura").value(false);
     public final SliderSetting strength = new SliderSetting("Strength").value(20f).range(20f,75f).step(0.1f).setVisible(() -> !mode.is("Mode 1") && !mode.is("Mode 5"));
 
@@ -86,6 +90,96 @@ public class SwingAnimationModule extends Module {
                 float rotation = swingProgress * -360f;
                 applyEquipOffset(matrices, arm, 0);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rotation));
+            }
+            case "Swipe" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.22f * anim), 0.08f * anim, -0.14f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (32f + 42f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (28f + strength.getValue() * 0.85f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-48f - 45f * anim));
+            }
+            case "Smooth" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.08f * anim), -0.04f * anim, -0.10f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (42f - 18f * anim)));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-12f - strength.getValue() * 0.45f * anim)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-40f - strength.getValue() * 0.75f * anim));
+            }
+            case "Exhibition" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(0.0f, -0.06f * g, -0.08f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * 45f));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-35f - strength.getValue() * 1.15f * g));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-14f - 22f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (-35f)));
+            }
+            case "Sigma" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * 0.04f, -0.12f * anim, -0.06f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * 52f));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-24f + 10f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-58f - strength.getValue() * 0.9f * g));
+            }
+            case "Astolfo" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.12f * g), 0.04f * g, -0.12f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (60f - 28f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (18f - 36f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-50f - strength.getValue() * 0.85f * g));
+            }
+            case "Bonk" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(0.0f, 0.16f * (1f - swingProgress) * anim, -0.16f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * 12f));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-15f - (65f + strength.getValue() * 0.8f) * g));
+            }
+            case "Punch" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.10f * anim), -0.04f * g, -0.34f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (20f * anim)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-32f - strength.getValue() * 0.55f * anim));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-15f * anim)));
+            }
+            case "Twist" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.06f * anim), 0.02f * anim, -0.12f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (35f * anim)));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (strength.getValue() * 2.4f * anim)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-45f - strength.getValue() * 0.8f * g));
+            }
+            case "Wave" -> {
+                float wave = MathHelper.sin(swingProgress * (float) (Math.PI * 2.0));
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (0.14f * wave), 0.10f * anim, -0.12f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (36f + 26f * wave)));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-22f * wave)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-46f - strength.getValue() * 0.85f * anim));
+            }
+            case "Down" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.05f * g), -0.22f * g, -0.10f * g);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * 28f));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-70f - strength.getValue() * 0.7f * g));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (-18f * g)));
+            }
+            case "Uppercut" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(isLeft * (-0.10f * g), -0.18f + 0.34f * g, -0.16f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * (25f + 20f * g)));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-95f + (55f + strength.getValue() * 0.6f) * g));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * (16f * g)));
+            }
+            case "Helicopter" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(0.0f, 0.04f * anim, -0.12f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-35f - strength.getValue() * 0.4f));
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(isLeft * swingProgress * 360f));
+            }
+            case "Barrel" -> {
+                applyEquipOffset(matrices, arm, 0);
+                matrices.translate(0.0f, 0.0f, -0.10f * anim);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30f - strength.getValue() * 0.35f * anim));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(isLeft * swingProgress * -360f));
             }
         }
     }

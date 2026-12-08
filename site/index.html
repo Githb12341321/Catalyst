@@ -358,9 +358,46 @@
 
     const changelogHistory = [
       {
+        version: 'v3.1.14',
+        build: '#03',
+        latest: true,
+        dateRu: '08 дек 2026',
+        dateEn: '08 Dec 2026',
+        commit: 'v3.1.14',
+        summaryRu: 'View Model в чате, 13 новых Swing-анимаций, 12 тем и 16:9 превью в Media Player',
+        summaryEn: 'Chat View Model editor, 13 new Swing animations, 12 themes & 16:9 Media Player preview',
+        items: [
+          {
+            type: 'add',
+            ru: '<strong>View Model — размер и редактор в чате</strong>: настройки <code>Right size</code> / <code>Left size</code>, перемещение руки зажатием ЛКМ и изменение размера колёсиком мыши прямо в чате.',
+            en: '<strong>View Model — item size &amp; chat editor</strong>: added <code>Right size</code> / <code>Left size</code> sliders plus LMB drag positioning and mouse wheel scaling directly in chat.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Swing Animation — 13 новых анимаций</strong>: добавлены <code>Swipe</code>, <code>Smooth</code>, <code>Exhibition</code>, <code>Sigma</code>, <code>Astolfo</code>, <code>Bonk</code>, <code>Punch</code>, <code>Twist</code>, <code>Wave</code>, <code>Down</code>, <code>Uppercut</code>, <code>Helicopter</code> и <code>Barrel</code> (всего 20 режимов).',
+            en: '<strong>Swing Animation — 13 new modes</strong>: added <code>Swipe</code>, <code>Smooth</code>, <code>Exhibition</code>, <code>Sigma</code>, <code>Astolfo</code>, <code>Bonk</code>, <code>Punch</code>, <code>Twist</code>, <code>Wave</code>, <code>Down</code>, <code>Uppercut</code>, <code>Helicopter</code>, and <code>Barrel</code> (20 modes total).'
+          },
+          {
+            type: 'add',
+            ru: '<strong>12 новых встроенных тем</strong>: <code>Emerald</code>, <code>Cyber</code>, <code>Sunset</code>, <code>Amethyst</code>, <code>Sakura</code>, <code>Gold</code>, <code>Mint</code>, <code>Bloodline</code>, <code>Nordic</code>, <code>Toxic</code>, <code>Mocha</code> и <code>Midnight</code> с автоподгрузкой в существующую папку <code>themes/</code>.',
+            en: '<strong>12 new built-in themes</strong>: <code>Emerald</code>, <code>Cyber</code>, <code>Sunset</code>, <code>Amethyst</code>, <code>Sakura</code>, <code>Gold</code>, <code>Mint</code>, <code>Bloodline</code>, <code>Nordic</code>, <code>Toxic</code>, <code>Mocha</code>, and <code>Midnight</code> with automatic sync into existing <code>themes/</code> folders.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Media Player — 16:9 превью видео</strong>: широкая карточка превью в стиле YouTube с бейджами статуса/длительности, центр-кропом и починкой подгрузки обложек из браузера.',
+            en: '<strong>Media Player — 16:9 video preview</strong>: YouTube-style thumbnail banner with status/duration badges, aspect-safe center crop, and thumbnail race fix.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Фиксы стабильности и темы Obsidian</strong>: исправлен краш <code>Target Esp</code> (<code>IllegalStateException: Not building!</code>) и контрастность кнопок/текста в теме <code>Obsidian</code>.',
+            en: '<strong>Stability &amp; Obsidian theme fixes</strong>: fixed <code>Target Esp</code> <code>BufferBuilder</code> crash and button/text contrast across the <code>Obsidian</code> theme.'
+          }
+        ]
+      },
+      {
         version: 'v3.0.14',
         build: '#02',
-        latest: true,
+        latest: false,
         dateRu: '08 дек 2026',
         dateEn: '08 Dec 2026',
         commit: 'v3.0.14',
@@ -483,8 +520,8 @@
             <h3>${entry.version} <span class="mono" style="color:var(--muted); font-size:13px;">${entry.build}</span></h3>
             <div class="cl-meta mono">${ru ? entry.dateRu : entry.dateEn} • COMMIT ${entry.commit}</div>
           </div>
-          <a href="https://github.com/Githb12341321/Catalyst/${entry.commit === 'v3.0.14' ? 'releases/tag/v3.0.14' : 'commit/' + entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
-            ${ru ? (entry.commit === 'v3.0.14' ? 'Релиз на GitHub' : 'Коммит на GitHub') : (entry.commit === 'v3.0.14' ? 'View Release' : 'View Commit')}
+          <a href="https://github.com/Githb12341321/Catalyst/${entry.commit.startsWith('v') ? 'releases/tag/' + entry.commit : 'commit/' + entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
+            ${ru ? (entry.commit.startsWith('v') ? 'Релиз на GitHub' : 'Коммит на GitHub') : (entry.commit.startsWith('v') ? 'View Release' : 'View Commit')}
           </a>
         </div>
         <ul class="cl-entries">

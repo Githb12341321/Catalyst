@@ -68,6 +68,8 @@ public final class MediaService {
     private volatile String lastCoverKey = "";
     private volatile byte[] pendingCoverPng = null;
     private volatile boolean coverReady = false;
+    private volatile int coverWidth = 0;
+    private volatile int coverHeight = 0;
     private NativeImageBackedTexture coverTexture;
 
     // Lyrics state
@@ -153,9 +155,15 @@ public final class MediaService {
         return EvaTextures.view(COVER_ID);
     }
 
+    public float getCoverAspect() {
+        return (coverWidth > 0 && coverHeight > 0) ? (coverWidth / (float) coverHeight) : 1f;
+    }
+
     private void uploadCoverOnRenderThread(byte[] pngBytes) {
         try {
             NativeImage img = NativeImage.read(pngBytes);
+            coverWidth = img.getWidth();
+            coverHeight = img.getHeight();
             MinecraftClient mc = MinecraftClient.getInstance();
             if (coverTexture != null) {
                 coverTexture.close();
@@ -517,12 +525,14 @@ public final class MediaService {
         winAppId = appId;
 
         String key = artist + "|" + title;
-        if (!coverB64.isEmpty() && !key.equals(lastCoverKey)) {
-            lastCoverKey = key;
-            decodeCoverAsync(coverB64);
-        } else if (coverB64.isEmpty() && !key.equals(lastCoverKey)) {
+        if (!key.equals(lastCoverKey)) {
             lastCoverKey = key;
             coverReady = false;
+            coverWidth = 0;
+            coverHeight = 0;
+        }
+        if (!coverB64.isEmpty()) {
+            decodeCoverAsync(coverB64);
         }
     }
 

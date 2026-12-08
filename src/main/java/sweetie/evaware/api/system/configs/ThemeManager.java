@@ -125,6 +125,7 @@ public class ThemeManager {
             Theme loaded = load(f);
             if (loaded != null) selectables.add(new ThemeSelectable(loaded));
         }
+        ensureMissingDefaults(selectables);
     }
 
     public Theme loadLastSelected() {
@@ -148,20 +149,36 @@ public class ThemeManager {
         }
     }
 
-    private void loadDefaultThemes() {
-        Theme[] themes = new Theme[]{
+    private List<Theme> createDefaultThemes() {
+        List<Theme> themes = new ArrayList<>(List.of(
                 new Theme(ClientInfo.NAME),
                 new ObsidianTheme().update(),
                 new PhonkNeonTheme().update(),
                 new BlueTheme().update(),
                 new CandyLoveTheme().update(),
                 new CrimsonTheme().update()
-        };
+        ));
+        themes.addAll(PresetTheme.createExtraThemes());
+        return themes;
+    }
+
+    private void loadDefaultThemes() {
         List<ThemeSelectable> themeSelectables = new ArrayList<>();
-        for (Theme theme : themes) {
+        for (Theme theme : createDefaultThemes()) {
             themeSelectables.add(new ThemeSelectable(theme));
         }
         ThemeEditor.getInstance().getThemeSelectables().addAll(themeSelectables);
+    }
+
+    private void ensureMissingDefaults(List<ThemeSelectable> selectables) {
+        for (Theme def : createDefaultThemes()) {
+            boolean exists = selectables.stream()
+                    .anyMatch(ts -> ts.getTheme() != null && ts.getTheme().getName().equalsIgnoreCase(def.getName()));
+            if (!exists) {
+                selectables.add(new ThemeSelectable(def));
+                save(def);
+            }
+        }
     }
 
     private Map<String, String> readKeyValueFile(Path p) {
