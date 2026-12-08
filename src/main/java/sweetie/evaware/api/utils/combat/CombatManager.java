@@ -47,7 +47,9 @@ public class CombatManager implements QuickImports {
     }
 
     public boolean shouldResetSprint() {
-        if (mc.player == null || configurable == null) return false;
+        if (mc.player == null) return false;
+        if (AirStuckModule.getInstance().shouldStopSprint()) return true;
+        if (configurable == null) return false;
         AuraModule aura = AuraModule.getInstance();
         if (!aura.isEnabled() || aura.target == null) return false;
         if (!configurable.onlyCrits || mc.player.isOnGround() || shouldCancelCrit()) return false;
@@ -72,10 +74,17 @@ public class CombatManager implements QuickImports {
                 mc.interactionManager.stopUsingItem(mc.player);
             }
 
-            sprintManager.packetSprint(false);
+            boolean forceAirCrit = AirStuckModule.getInstance().shouldStopSprint();
+            if (forceAirCrit) {
+                mc.player.setSprinting(false);
+            } else {
+                sprintManager.packetSprint(false);
+            }
             mc.interactionManager.attackEntity(mc.player, configurable.target);
             mc.player.swingHand(Hand.MAIN_HAND);
-            sprintManager.packetSprint(true);
+            if (!forceAirCrit) {
+                sprintManager.packetSprint(true);
+            }
             clickScheduler.recalculate(500);
 
             FunTimeRotation.attackCount++;

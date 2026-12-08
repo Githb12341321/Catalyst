@@ -52,6 +52,10 @@ public class CriticalsModule extends Module {
                 return;
             }
             if (isCritBlocked()) return;
+            // When AirStuck is already frozen with natural fallDistance > 0, avoid injecting extra Full Y packets that trigger Simulation setbacks.
+            if (AirStuckModule.getInstance().isEnabled() && AirStuckModule.getInstance().canAirCrit()) {
+                return;
+            }
 
             double x = AirStuckModule.getInstance().isEnabled() ? AirStuckModule.getInstance().getAnchorX() : mc.player.getX();
             double y = AirStuckModule.getInstance().isEnabled() ? AirStuckModule.getInstance().getAnchorY() : mc.player.getY();

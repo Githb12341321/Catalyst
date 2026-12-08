@@ -1,6 +1,9 @@
 package sweetie.evaware.client.features.modules.movement;
 
 import lombok.Getter;
+import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientTickEndC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
@@ -34,37 +37,85 @@ public class AirStuckModule extends Module {
     @Getter private double anchorX;
     @Getter private double anchorY;
     @Getter private double anchorZ;
-    private boolean hasAnchor;
+    @Getter private boolean locked;
+    private Vec3d savedVelocity = Vec3d.ZERO;
+    private double savedFallDistance;
+    private int waitTicks;
+    private int jitterSign = 1;
 
     public AirStuckModule() {
         addSettings(mode, airCrits, allowRotate);
     }
 
     public boolean canAirCrit() {
-        return isEnabled() && airCrits.getValue() && mc.player != null && !mc.player.isOnGround() && !CriticalsModule.isCritBlocked();
+        return isEnabled() && locked && airCrits.getValue()
+                && mc.player != null && !mc.player.isOnGround()
+                && savedFallDistance > 0.0
+                && !CriticalsModule.isCritBlocked();
+    }
+
+    public boolean shouldStopSprint() {
+        return isEnabled() && locked && airCrits.getValue() && mc.player != null && !mc.player.isOnGround();
     }
 
     @Override
     public void onEnable() {
+        locked = false;
+        waitTicks = 0;
         if (mc.player != null) {
-            anchorX = mc.player.getX();
-            anchorY = mc.player.getY();
-            anchorZ = mc.player.getZ();
-            hasAnchor = true;
-            mc.player.setVelocity(0.0, 0.0, 0.0);
-        } else {
-            hasAnchor = false;
+            if (shouldLockNow()) {
+                lockNow();
+            }
         }
     }
 
     @Override
     public void onDisable() {
-        hasAnchor = false;
+        if (locked && mc.player != null) {
+            // Restore exact pre-freeze velocity and position so Grim's PredictionEngine resumes 1:1 with zero Simulation setback.
+            mc.player.setPosition(anchorX, anchorY, anchorZ);
+            mc.player.setVelocity(savedVelocity);
+            mc.player.fallDistance = savedFallDistance;
+        }
+        locked = false;
+        waitTicks = 0;
+    }
+
+    private boolean shouldLockNow() {
+        if (mc.player == null) return false;
+        if (!airCrits.getValue() || mc.player.isOnGround()) return true;
+        // If toggled mid-jump while still ascending, wait until natural fallDistance > 0 so server registers crits without illegal Y packets.
+        return (mc.player.fallDistance > 0.0 && mc.player.getVelocity().y < 0.0) || waitTicks >= 12;
+    }
+
+    private void lockNow() {
+        if (mc.player == null) return;
+        anchorX = mc.player.getX();
+        anchorY = mc.player.getY();
+        anchorZ = mc.player.getZ();
+        savedVelocity = mc.player.getVelocity();
+        savedFallDistance = mc.player.fallDistance;
+        locked = true;
+
+        mc.player.setVelocity(0.0, 0.0, 0.0);
+        if (airCrits.getValue() && !mc.player.isOnGround()) {
+            stopSprintBothSides();
+        }
+    }
+
+    private void stopSprintBothSides() {
+        if (mc.player == null) return;
+        mc.player.setSprinting(false);
+        if (mc.player.lastSprinting) {
+            mc.player.lastSprinting = false;
+            NetworkUtil.sendSilentPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.STOP_SPRINTING));
+        }
     }
 
     @Override
     public void onEvent() {
         EventListener moveEvent = MoveEvent.getInstance().subscribe(new Listener<>(event -> {
+            if (!locked) return;
             event.set(Vec3d.ZERO);
             MoveEvent.getInstance().setCancel(true);
         }));
@@ -74,72 +125,75 @@ public class AirStuckModule extends Module {
                 toggle();
                 return;
             }
-            if (!hasAnchor) {
-                anchorX = mc.player.getX();
-                anchorY = mc.player.getY();
-                anchorZ = mc.player.getZ();
-                hasAnchor = true;
+            if (!locked) {
+                waitTicks++;
+                if (shouldLockNow()) {
+                    lockNow();
+                }
+                return;
             }
 
             mc.player.setVelocity(0.0, 0.0, 0.0);
             mc.player.setPosition(anchorX, anchorY, anchorZ);
 
             if (airCrits.getValue() && !mc.player.isOnGround()) {
-                mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
+                mc.player.fallDistance = Math.max(savedFallDistance, 0.08);
+                stopSprintBothSides();
             }
         }));
 
         EventListener motionEvent = MotionEvent.getInstance().subscribe(new Listener<>(event -> {
-            if (mc.player == null) return;
+            if (mc.player == null || !locked) return;
             mc.player.setVelocity(0.0, 0.0, 0.0);
-
-            if (mode.is("Packet")) {
-                MotionEvent.getInstance().setCancel(true);
-            } else {
-                mc.player.setPosition(anchorX, anchorY, anchorZ);
-                event.x(anchorX);
-                event.y(anchorY);
-                event.z(anchorZ);
-            }
+            mc.player.setPosition(anchorX, anchorY, anchorZ);
+            // Skip vanilla sendMovementPackets so lastSprinting, lastYaw/Pitch, and ticksSinceLastPosition stay synced until unfreeze.
+            MotionEvent.getInstance().setCancel(true);
         }));
 
         EventListener packetEvent = PacketEvent.getInstance().subscribe(new Listener<>(0, event -> {
-            if (mc.player == null || mc.world == null) return;
+            if (mc.player == null || mc.world == null || !locked) return;
 
             if (event.isReceive() && event.packet() instanceof PlayerPositionLookS2CPacket s2c) {
                 var pos = s2c.change().position();
                 anchorX = s2c.relatives().contains(PositionFlag.X) ? anchorX + pos.x : pos.x;
                 anchorY = s2c.relatives().contains(PositionFlag.Y) ? anchorY + pos.y : pos.y;
                 anchorZ = s2c.relatives().contains(PositionFlag.Z) ? anchorZ + pos.z : pos.z;
+                savedVelocity = Vec3d.ZERO;
+                savedFallDistance = 0.0;
                 return;
             }
 
             if (!event.isSend()) return;
 
-            if (mode.is("Packet")) {
-                if (event.packet() instanceof PlayerMoveC2SPacket) {
-                    PacketEvent.getInstance().setCancel(true);
-                }
+            if (event.packet() instanceof PlayerMoveC2SPacket) {
+                PacketEvent.getInstance().setCancel(true);
                 return;
             }
 
-            // BravoHvH mode: freeze world position while preserving rotations and micro-fall crits on attack.
-            if (event.packet() instanceof PlayerMoveC2SPacket movePacket) {
+            // Cancel Pong transactions & TickEnd while frozen to bypass Grim BadPacketsR and NegativeTimer after unfreezing.
+            if (event.packet() instanceof CommonPongC2SPacket || event.packet() instanceof ClientTickEndC2SPacket) {
                 PacketEvent.getInstance().setCancel(true);
-                if (allowRotate.getValue() && movePacket.changesLook()) {
-                    float yaw = movePacket.getYaw(mc.player.getYaw());
-                    float pitch = movePacket.getPitch(mc.player.getPitch());
-                    NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.LookAndOnGround(yaw, pitch, mc.player.isOnGround(), false));
+                return;
+            }
+
+            if (mode.is("BravoHvH")
+                    && event.packet() instanceof PlayerInteractEntityC2SPacket interactPacket
+                    && CriticalsModule.isAttackPacket(interactPacket)) {
+                if (airCrits.getValue() && !mc.player.isOnGround()) {
+                    stopSprintBothSides();
+                    mc.player.fallDistance = Math.max(savedFallDistance, 0.08);
                 }
-            } else if (event.packet() instanceof PlayerInteractEntityC2SPacket interactPacket
-                    && CriticalsModule.isAttackPacket(interactPacket)
-                    && airCrits.getValue()
-                    && !mc.player.isOnGround()
-                    && !CriticalsModule.getInstance().isEnabled()
-                    && !CriticalsModule.isCritBlocked()) {
-                Rotation rot = RotationManager.getInstance().getRotation();
-                CriticalsModule.sendMicroFall(anchorX, anchorY, anchorZ, rot.getYaw(), rot.getPitch());
-                mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
+                if (allowRotate.getValue()) {
+                    Rotation rot = RotationManager.getInstance().getRotation();
+                    jitterSign = -jitterSign;
+                    float jitter = jitterSign * 0.003f;
+                    NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.LookAndOnGround(
+                            rot.getYaw() + jitter,
+                            Math.max(-90f, Math.min(90f, rot.getPitch() + jitter)),
+                            mc.player.isOnGround(),
+                            mc.player.horizontalCollision
+                    ));
+                }
             }
         }));
 
