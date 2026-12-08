@@ -16,6 +16,8 @@ import sweetie.evaware.api.utils.rotation.RaytracingUtil;
 import sweetie.evaware.api.utils.rotation.RotationUtil;
 import sweetie.evaware.api.utils.rotation.rotations.FunTimeRotation;
 import sweetie.evaware.client.features.modules.combat.AuraModule;
+import sweetie.evaware.client.features.modules.combat.CriticalsModule;
+import sweetie.evaware.client.features.modules.movement.AirStuckModule;
 import sweetie.evaware.client.features.modules.movement.SprintModule;
 
 @Getter
@@ -104,6 +106,7 @@ public class CombatManager implements QuickImports {
 
         // Wait 1 tick for STOP_SPRINTING to be sent if still sprinting at tick head in Legit mode.
         if (!mc.player.isOnGround() && !shouldCancelCrit()
+                && !AirStuckModule.getInstance().isEnabled()
                 && sprintManager.sprintType == SprintManager.SprintType.LEGIT
                 && mc.player.isSprinting()) {
             return false;
@@ -120,7 +123,7 @@ public class CombatManager implements QuickImports {
         return !clickScheduler.isCooldownComplete();
     }
 
-    private boolean shouldCancelCrit() {
+    public boolean shouldCancelCrit() {
         return mc.player.hasStatusEffect(StatusEffects.BLINDNESS) ||
                 mc.player.hasStatusEffect(StatusEffects.LEVITATION) ||
                 mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING) ||
@@ -135,7 +138,10 @@ public class CombatManager implements QuickImports {
     }
 
     private boolean shouldDoHit() {
-        return (!mc.player.isOnGround() && mc.player.fallDistance > 0.0f) || shouldCancelCrit();
+        return (!mc.player.isOnGround() && mc.player.fallDistance > 0.0f)
+                || CriticalsModule.getInstance().canCritHit()
+                || AirStuckModule.getInstance().canAirCrit()
+                || shouldCancelCrit();
     }
 
     private Entity getRaytraceEntity() {

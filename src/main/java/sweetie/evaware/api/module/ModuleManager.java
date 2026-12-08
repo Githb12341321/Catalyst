@@ -29,7 +29,9 @@ public class ModuleManager {
     public void load() {
         register(
                 SprintModule.getInstance(),
+                AirStuckModule.getInstance(),
                 AntiBotModule.getInstance(),
+                CriticalsModule.getInstance(),
                 ClickGUIModule.getInstance(),
                 AmbienceModule.getInstance(),
                 StrafeModule.getInstance(),

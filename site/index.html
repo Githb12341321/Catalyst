@@ -364,9 +364,19 @@
         dateRu: '08 дек 2026',
         dateEn: '08 Dec 2026',
         commit: 'v3.0.14',
-        summaryRu: 'Ротация Grim, TargetESP 2D/3D, Crosshair Editor, Watermark, скейл виджетов и Strict UI',
-        summaryEn: 'Grim rotation, TargetESP 2D/3D, Crosshair Editor, Watermark, Widget Scale & Strict UI',
+        summaryRu: 'AirStuck & Criticals (BravoHvH), Grim ротация, TargetESP 2D/3D, Crosshair и Strict UI',
+        summaryEn: 'AirStuck & Criticals (BravoHvH), Grim rotation, TargetESP 2D/3D, Crosshair & Strict UI',
         items: [
+          {
+            type: 'add',
+            ru: '<strong>Air Stuck (<code>Movement -> Air Stuck</code>)</strong>: режимы <code>BravoHvH</code> и <code>Packet</code> — заморозка в воздухе с сохранением ротации (<code>Allow rotate</code>) и поддержкой критических ударов в воздухе (<code>Air crits</code>).',
+            en: '<strong>Air Stuck (<code>Movement -> Air Stuck</code>)</strong>: <code>BravoHvH</code> and <code>Packet</code> modes — mid-air freeze keeping rotations (<code>Allow rotate</code>) and mid-air critical hits (<code>Air crits</code>).'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Criticals (<code>Combat -> Criticals</code>)</strong>: режимы <code>BravoHvH</code>, <code>Grim</code> и <code>Packet</code> с инъекцией <code>1e-6</code> падения перед ударом и интеграцией с <code>Aura</code> и <code>Air Stuck</code>.',
+            en: '<strong>Criticals (<code>Combat -> Criticals</code>)</strong>: <code>BravoHvH</code>, <code>Grim</code>, and <code>Packet</code> modes sending pre-attack micro-fall packets integrated with <code>Aura</code> and <code>Air Stuck</code>.'
+          },
           {
             type: 'add',
             ru: '<strong>Ротация под Grim (<code>Aura -> Grim</code>)</strong>: нелинейная доводка с ограничением угловой скорости, модуляцией шага, защитой от <code>AimModulo360</code> / <code>ZeroPitch</code> и стабильным мультипоинтом.',
