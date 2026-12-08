@@ -21,9 +21,12 @@ import sweetie.evaware.api.module.ModuleRegister;
 import sweetie.evaware.api.module.setting.BooleanSetting;
 import sweetie.evaware.api.module.setting.ModeSetting;
 import sweetie.evaware.api.utils.other.NetworkUtil;
+import sweetie.evaware.api.utils.other.SlownessManager;
+import sweetie.evaware.api.utils.player.InventoryUtil;
 import sweetie.evaware.api.utils.rotation.manager.Rotation;
 import sweetie.evaware.api.utils.rotation.manager.RotationManager;
 import sweetie.evaware.client.features.modules.combat.CriticalsModule;
+import sweetie.evaware.client.features.modules.player.ElytraSwapModule;
 
 @ModuleRegister(name = "Air Stuck", category = Category.MOVEMENT)
 public class AirStuckModule extends Module {
@@ -33,6 +36,11 @@ public class AirStuckModule extends Module {
     public final BooleanSetting airCrits = new BooleanSetting("Air crits").value(true);
     private final BooleanSetting allowRotate = new BooleanSetting("Allow rotate").value(true)
             .setVisible(() -> mode.is("BravoHvH"));
+    private final BooleanSetting swapChestplate = new BooleanSetting("Swap chestplate").value(false);
+    private final ModeSetting swapMode = new ModeSetting("Swap mode").value("Elytra -> Chest").values("Elytra -> Chest", "Always")
+            .setVisible(swapChestplate::getValue);
+    private final BooleanSetting autoGlide = new BooleanSetting("Auto glide").value(true)
+            .setVisible(swapChestplate::getValue);
 
     @Getter private double anchorX;
     @Getter private double anchorY;
@@ -42,9 +50,11 @@ public class AirStuckModule extends Module {
     private double savedFallDistance;
     private int waitTicks;
     private int jitterSign = 1;
+    private boolean swappedOnLock = false;
+    private boolean swappedFromElytra = false;
 
     public AirStuckModule() {
-        addSettings(mode, airCrits, allowRotate);
+        addSettings(mode, airCrits, allowRotate, swapChestplate, swapMode, autoGlide);
     }
 
     public boolean canAirCrit() {
@@ -62,6 +72,8 @@ public class AirStuckModule extends Module {
     public void onEnable() {
         locked = false;
         waitTicks = 0;
+        swappedOnLock = false;
+        swappedFromElytra = false;
         if (mc.player != null) {
             if (shouldLockNow()) {
                 lockNow();
@@ -79,6 +91,33 @@ public class AirStuckModule extends Module {
         }
         locked = false;
         waitTicks = 0;
+
+        if (swappedOnLock && swapChestplate.getValue() && mc.player != null) {
+            boolean wasElytra = swappedFromElytra;
+            swappedOnLock = false;
+            swappedFromElytra = false;
+            Runnable swapBack = () -> {
+                if (mc.player == null) return;
+                if (wasElytra) {
+                    if (!InventoryUtil.hasElytraEquipped() && ElytraSwapModule.getInstance().findElytraSlot() != -1) {
+                        ElytraSwapModule.getInstance().swapChestplate();
+                    }
+                    if (autoGlide.getValue() && InventoryUtil.hasElytraEquipped() && !mc.player.isOnGround() && !mc.player.isGliding()) {
+                        mc.player.startGliding();
+                        NetworkUtil.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.START_FALL_FLYING));
+                    }
+                } else if (InventoryUtil.hasElytraEquipped() && ElytraSwapModule.getInstance().findChestplateSlot() != -1) {
+                    ElytraSwapModule.getInstance().swapChestplate();
+                }
+            };
+            if (SlownessManager.isEnabled()) {
+                SlownessManager.applySlowness(10, swapBack);
+            } else {
+                swapBack.run();
+            }
+        }
+        swappedOnLock = false;
+        swappedFromElytra = false;
     }
 
     private boolean shouldLockNow() {
@@ -100,6 +139,23 @@ public class AirStuckModule extends Module {
         mc.player.setVelocity(0.0, 0.0, 0.0);
         if (airCrits.getValue() && !mc.player.isOnGround()) {
             stopSprintBothSides();
+        }
+        performEnableSwap();
+    }
+
+    private void performEnableSwap() {
+        if (!swapChestplate.getValue() || mc.player == null || mc.currentScreen != null) return;
+        boolean hasElytra = InventoryUtil.hasElytraEquipped();
+        if (swapMode.is("Elytra -> Chest")) {
+            if (hasElytra && ElytraSwapModule.getInstance().findChestplateSlot() != -1) {
+                ElytraSwapModule.getInstance().swapChestplate();
+                swappedOnLock = true;
+                swappedFromElytra = true;
+            }
+        } else if (ElytraSwapModule.getInstance().slots() != -1) {
+            ElytraSwapModule.getInstance().swapChestplate();
+            swappedOnLock = true;
+            swappedFromElytra = hasElytra;
         }
     }
 

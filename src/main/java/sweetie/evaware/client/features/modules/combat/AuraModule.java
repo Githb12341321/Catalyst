@@ -278,7 +278,7 @@ public class AuraModule extends Module {
         }
 
         if (usingElytraTarget()) {
-            return ElytraTargetModule.getInstance().elytraRotationProcessor.getPredictedPos(target);
+            return ElytraTargetModule.getInstance().elytraRotationProcessor.getAttackPos(target);
         }
 
         return AuraUtil.getAimpoint(target, aimMode.getValue());
