@@ -93,7 +93,8 @@ public class ModuleManager {
                 MediaPlayerModule.getInstance(),
                 KillEffectsModule.getInstance(),
                 SpiderModule.getInstance(),
-                FlightModule.getInstance()
+                FlightModule.getInstance(),
+                RouletteModule.getInstance()
         );
 
         modules.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
