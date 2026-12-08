@@ -46,17 +46,27 @@ public class TargetEspCrystal extends TargetEspMode {
         float scale = getInterpolatedSize();
         float rot = MathUtil.interpolate(prevAngle, angle);
         float radius = (currentTarget.getWidth() * 0.9f + 0.18f) * scale;
+        double topBob = Math.sin(Math.toRadians(rot * 2.0)) * 0.08;
 
         RenderUtil.WORLD.startRender(matrices);
-        VertexConsumer quads = RenderUtil.WORLD.buffer(EvaLayers.QUADS);
-        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
 
-        // Top hovering crystal above target head
-        double topBob = Math.sin(Math.toRadians(rot * 2.0)) * 0.08;
+        // Pass 1: all QUADS
+        VertexConsumer quads = RenderUtil.WORLD.buffer(EvaLayers.QUADS);
+        drawAllCrystals(matrices, quads, null, tx, ty, tz, scale, rot, radius, topBob, alpha);
+
+        // Pass 2: all LINES
+        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
+        drawAllCrystals(matrices, null, lines, tx, ty, tz, scale, rot, radius, topBob, alpha);
+
+        RenderUtil.WORLD.endRender(matrices);
+    }
+
+    private void drawAllCrystals(MatrixStack matrices, VertexConsumer quads, VertexConsumer lines,
+                                 double tx, double ty, double tz, float scale, float rot,
+                                 float radius, double topBob, int alpha) {
         drawOctahedron(matrices, quads, lines, tx, ty + currentTarget.getHeight() + 0.34 + topBob, tz,
                 0.13f * scale, 0.24f * scale, rot * 2.2f, resolveColor(0, alpha), alpha);
 
-        // 4 orbiting side crystals
         for (int i = 0; i < 4; i++) {
             double rad = Math.toRadians(rot + i * 90.0);
             double cx = tx + Math.cos(rad) * radius;
@@ -66,8 +76,6 @@ public class TargetEspCrystal extends TargetEspMode {
             drawOctahedron(matrices, quads, lines, cx, cy, cz,
                     0.09f * scale, 0.18f * scale, -rot * 2.5f + i * 45f, resolveColor(i * 45, alpha), alpha);
         }
-
-        RenderUtil.WORLD.endRender(matrices);
     }
 
     private void drawOctahedron(MatrixStack matrices, VertexConsumer quads, VertexConsumer lines,
@@ -91,12 +99,15 @@ public class TargetEspCrystal extends TargetEspMode {
             float[] a = corners[i];
             float[] b = corners[(i + 1) & 3];
 
-            drawQuad3D(matrices, quads, 0f, h, 0f, fillTop, a[0], 0f, a[2], fillBot, b[0], 0f, b[2], fillBot, 0f, h, 0f, fillTop);
-            drawQuad3D(matrices, quads, 0f, -h, 0f, fillBot, b[0], 0f, b[2], fillBot, a[0], 0f, a[2], fillBot, 0f, -h, 0f, fillBot);
-
-            drawLine3D(matrices, lines, 0f, h, 0f, a[0], 0f, a[2], edge, edge, 1.4f);
-            drawLine3D(matrices, lines, 0f, -h, 0f, a[0], 0f, a[2], edge, edge, 1.4f);
-            drawLine3D(matrices, lines, a[0], 0f, a[2], b[0], 0f, b[2], edge, edge, 1.4f);
+            if (quads != null) {
+                drawQuad3D(matrices, quads, 0f, h, 0f, fillTop, a[0], 0f, a[2], fillBot, b[0], 0f, b[2], fillBot, 0f, h, 0f, fillTop);
+                drawQuad3D(matrices, quads, 0f, -h, 0f, fillBot, b[0], 0f, b[2], fillBot, a[0], 0f, a[2], fillBot, 0f, -h, 0f, fillBot);
+            }
+            if (lines != null) {
+                drawLine3D(matrices, lines, 0f, h, 0f, a[0], 0f, a[2], edge, edge, 1.4f);
+                drawLine3D(matrices, lines, 0f, -h, 0f, a[0], 0f, a[2], edge, edge, 1.4f);
+                drawLine3D(matrices, lines, a[0], 0f, a[2], b[0], 0f, b[2], edge, edge, 1.4f);
+            }
         }
 
         matrices.pop();

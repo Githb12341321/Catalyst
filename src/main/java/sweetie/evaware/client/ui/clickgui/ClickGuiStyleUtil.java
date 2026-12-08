@@ -83,8 +83,13 @@ public final class ClickGuiStyleUtil {
             RenderUtil.RECT.draw(ms, x, y, w, h, round, border);
             float inset = Math.max(0.5f, borderThickness);
             if (w > inset * 2f && h > inset * 2f) {
-                RenderUtil.RECT.draw(ms, x + inset, y + inset, w - inset * 2f, h - inset * 2f,
-                        Math.max(0f, round - inset * 0.6f), fill);
+                float innerR = Math.max(0f, round - inset * 0.6f);
+                if (fill.getAlpha() < 252) {
+                    int backAlpha = Math.max(fill.getAlpha(), Math.min(242, border.getAlpha()));
+                    RenderUtil.RECT.draw(ms, x + inset, y + inset, w - inset * 2f, h - inset * 2f,
+                            innerR, new Color(12, 13, 18, backAlpha));
+                }
+                RenderUtil.RECT.draw(ms, x + inset, y + inset, w - inset * 2f, h - inset * 2f, innerR, fill);
             }
         } else {
             RenderUtil.RECT.draw(ms, x, y, w, h, round, fill);

@@ -207,7 +207,8 @@ public class CrosshairEditorScreen extends Screen implements QuickImports {
             }
             RenderUtil.RECT.draw(ms, sx, sy, swSize, swSize, 2.0f * s, c);
             if (PALETTE[i] == CrosshairModule.THEME_PRIMARY || PALETTE[i] == CrosshairModule.THEME_SECONDARY) {
-                Fonts.SF_MEDIUM.drawCenteredText(ms, PALETTE[i] == CrosshairModule.THEME_PRIMARY ? "T1" : "T2", sx + swSize * 0.5f, sy + swSize * 0.5f - 2.8f * s, 5.2f * s, Color.WHITE);
+                Fonts.SF_MEDIUM.drawCenteredText(ms, PALETTE[i] == CrosshairModule.THEME_PRIMARY ? "T1" : "T2",
+                        sx + swSize * 0.5f, sy + swSize * 0.5f - 2.8f * s, 5.2f * s, UIColors.contrastText(c, alpha));
             }
         }
         ry += 2 * (swSize + swGap) + 5f * s;
@@ -258,15 +259,19 @@ public class CrosshairEditorScreen extends Screen implements QuickImports {
 
     private void drawPillButton(MatrixStack ms, float x, float y, float w, float h, float r, String label, boolean active, boolean hovered, float s, int alpha) {
         float strictR = Math.min(r, 3.0f * s);
+        Color textCol;
         if (active) {
-            RenderUtil.RECT.draw(ms, x, y, w, h, strictR, UIColors.primary(alpha));
+            Color bg = UIColors.primary(alpha);
+            RenderUtil.RECT.draw(ms, x, y, w, h, strictR, bg);
+            textCol = UIColors.contrastText(bg, alpha);
         } else {
             Color border = hovered ? UIColors.primary(alpha) : new Color(38, 41, 54, alpha);
             Color bg = hovered ? new Color(30, 33, 46, (int) (alpha * 0.96f)) : new Color(18, 20, 28, (int) (alpha * 0.94f));
             MenuBackground.drawGlassSurface(ms, x, y, w, h, strictR, bg, border);
+            textCol = new Color(245, 246, 255, alpha);
         }
         float fs = 5.6f * s;
-        Fonts.SF_MEDIUM.drawCenteredText(ms, label, x + w * 0.5f, y + (h - fs) * 0.5f, fs, new Color(245, 246, 255, alpha));
+        Fonts.SF_MEDIUM.drawCenteredText(ms, label, x + w * 0.5f, y + (h - fs) * 0.5f, fs, textCol);
     }
 
     private boolean applyBrushAt(double mx, double my, int button) {

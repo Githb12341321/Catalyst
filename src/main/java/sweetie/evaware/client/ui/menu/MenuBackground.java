@@ -92,7 +92,7 @@ public final class MenuBackground implements QuickImports {
         Color fill = ColorUtil.interpolate(base, Color.WHITE, 0.08f * hoverAnim);
 
         RenderUtil.RECT.draw(matrices, x, y, w, h, strictR, fill);
-        Fonts.PS_BOLD.drawCenteredText(matrices, label, x + w * 0.5f, y + h * 0.5f - fontSize * 0.5f, fontSize, ColorUtil.setAlpha(Color.WHITE, a));
+        Fonts.PS_BOLD.drawCenteredText(matrices, label, x + w * 0.5f, y + h * 0.5f - fontSize * 0.5f, fontSize, UIColors.contrastText(fill, a));
     }
 
     public static Identifier getSkinTexture(String username, UUID uuid) {

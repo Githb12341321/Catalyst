@@ -39,6 +39,9 @@ public abstract class TargetEspMode implements QuickImports {
     }
 
     public void updateTarget() {
+        if (currentTarget != null && (mc.world == null || currentTarget.getEntityWorld() != mc.world)) {
+            currentTarget = null;
+        }
         if (aura().target != null) {
             currentTarget = aura().target;
         }

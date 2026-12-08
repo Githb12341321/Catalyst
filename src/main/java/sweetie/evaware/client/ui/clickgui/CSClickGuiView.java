@@ -293,7 +293,7 @@ public class CSClickGuiView implements QuickImports {
                 float by = ty + (tabH - bh) * 0.5f;
                 Color badgeBg = ColorUtil.lerp(
                         new Color(28, 30, 44, (int) (fullAlpha * 0.85f)),
-                        UIColors.primary((int) (fullAlpha * 0.55f)),
+                        UIColors.tintedSurface(UIColors.primary(), 0.28f, (int) (fullAlpha * 0.94f)),
                         a
                 );
                 RenderUtil.RECT.draw(ms, bx, by, bw, bh, bh * 0.45f, badgeBg);
@@ -321,7 +321,7 @@ public class CSClickGuiView implements QuickImports {
         themeBtnH = rowH;
         boolean themeHover = MouseUtil.isHovered(mouseX, mouseY, themeBtnX, themeBtnY, themeBtnW, themeBtnH);
         Color themeFill = themeEditor.isOpen()
-                ? UIColors.primary((int) (fullAlpha * 0.55f))
+                ? UIColors.tintedSurface(UIColors.primary(), 0.26f, (int) (fullAlpha * 0.96f))
                 : new Color(20, 22, 32, (int) (fullAlpha * (themeHover ? 0.95f : 0.84f)));
         Color themeBorder = themeEditor.isOpen()
                 ? UIColors.primary((int) (fullAlpha * 0.85f))
@@ -337,7 +337,7 @@ public class CSClickGuiView implements QuickImports {
         mediaBtnH = rowH;
         boolean mediaHover = MouseUtil.isHovered(mouseX, mouseY, mediaBtnX, mediaBtnY, mediaBtnW, mediaBtnH);
         Color mediaFill = media.isPlaying()
-                ? UIColors.secondary((int) (fullAlpha * 0.52f))
+                ? UIColors.tintedSurface(UIColors.secondary(), 0.26f, (int) (fullAlpha * 0.96f))
                 : new Color(20, 22, 32, (int) (fullAlpha * (mediaHover ? 0.95f : 0.84f)));
         Color mediaBorder = media.isPlaying()
                 ? UIColors.secondary((int) (fullAlpha * 0.82f))
@@ -600,7 +600,7 @@ public class CSClickGuiView implements QuickImports {
         statusPillX = inspX + inspW - statusPillW - 8.0f * s;
         statusPillY = bodyY + (inspHeaderH - statusPillH) * 0.5f;
         Color pillFill = modOn
-                ? UIColors.primary((int) (fullAlpha * 0.42f))
+                ? UIColors.tintedSurface(UIColors.primary(), 0.24f, (int) (fullAlpha * 0.96f))
                 : new Color(24, 26, 36, (int) (fullAlpha * 0.90f));
         Color pillBorder = modOn
                 ? UIColors.primary((int) (fullAlpha * 0.85f))

@@ -80,7 +80,8 @@ public class BooleanComponent extends SettingComponent {
             float knobD = swH - scaled(2.4f);
             float knobX = swX + scaled(1.2f) + (swW - knobD - scaled(2.4f)) * t;
             float knobY = swY + (swH - knobD) * 0.5f;
-            Color knobCol = ColorUtil.lerp(new Color(165, 170, 186, fullAlpha), new Color(252, 253, 255, fullAlpha), t);
+            Color onKnob = UIColors.contrastText(ColorUtil.lerp(tr1, tr2, 0.5), fullAlpha);
+            Color knobCol = ColorUtil.lerp(new Color(165, 170, 186, fullAlpha), onKnob, t);
             RenderUtil.RECT.draw(ms, knobX, knobY, knobD, knobD, knobD * 0.5f, knobCol);
             return;
         }

@@ -56,9 +56,8 @@ public class TargetEspRing extends TargetEspMode {
 
         RenderUtil.WORLD.startRender(matrices);
 
+        // Pass 1: QUADS (never interleave getBuffer(LINES) before finishing QUADS)
         VertexConsumer quads = RenderUtil.WORLD.buffer(EvaLayers.QUADS);
-        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
-
         for (int i = 0; i < SEGMENTS; i++) {
             double a1 = (Math.PI * 2.0 * i) / SEGMENTS;
             double a2 = (Math.PI * 2.0 * (i + 1)) / SEGMENTS;
@@ -70,15 +69,26 @@ public class TargetEspRing extends TargetEspMode {
 
             Color c1 = resolveColor(i * 4, alpha);
             Color c2 = resolveColor((i + 1) * 4, alpha);
-            Color c1Fade = ColorUtil.setAlpha(c1, 0);
-            Color c2Fade = ColorUtil.setAlpha(c2, 0);
-
             drawQuad3D(matrices, quads,
                     x1, ringY, z1, ColorUtil.setAlpha(c1, (int) (alpha * 0.42f)),
                     x2, ringY, z2, ColorUtil.setAlpha(c2, (int) (alpha * 0.42f)),
-                    x2, tailY, z2, c2Fade,
-                    x1, tailY, z1, c1Fade);
+                    x2, tailY, z2, ColorUtil.setAlpha(c2, 0),
+                    x1, tailY, z1, ColorUtil.setAlpha(c1, 0));
+        }
 
+        // Pass 2: LINES
+        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a1 = (Math.PI * 2.0 * i) / SEGMENTS;
+            double a2 = (Math.PI * 2.0 * (i + 1)) / SEGMENTS;
+
+            float x1 = (float) (tx + Math.cos(a1) * radius);
+            float z1 = (float) (tz + Math.sin(a1) * radius);
+            float x2 = (float) (tx + Math.cos(a2) * radius);
+            float z2 = (float) (tz + Math.sin(a2) * radius);
+
+            Color c1 = resolveColor(i * 4, alpha);
+            Color c2 = resolveColor((i + 1) * 4, alpha);
             drawLine3D(matrices, lines, x1, ringY, z1, x2, ringY, z2, c1, c2, 2.2f);
         }
 

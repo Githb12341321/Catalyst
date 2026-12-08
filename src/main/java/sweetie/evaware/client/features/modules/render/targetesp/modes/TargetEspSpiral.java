@@ -6,7 +6,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import sweetie.evaware.api.event.events.render.Render3DEvent;
 import sweetie.evaware.api.system.files.FileUtil;
-import sweetie.evaware.api.utils.color.ColorUtil;
 import sweetie.evaware.api.utils.math.MathUtil;
 import sweetie.evaware.api.utils.render.RenderUtil;
 import sweetie.evaware.api.utils.render.pipeline.EvaLayers;
@@ -53,8 +52,9 @@ public class TargetEspSpiral extends TargetEspMode {
         float rot = MathUtil.interpolate(prevSpin, spin);
 
         RenderUtil.WORLD.startRender(matrices);
-        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
 
+        // Pass 1: all helix LINES together
+        VertexConsumer lines = RenderUtil.WORLD.buffer(EvaLayers.LINES);
         for (int helix = 0; helix < 2; helix++) {
             float phaseOffset = helix * 180f;
             float lastX = 0f, lastY = 0f, lastZ = 0f;
@@ -78,7 +78,11 @@ public class TargetEspSpiral extends TargetEspMode {
                 lastZ = pz;
                 lastCol = col;
             }
+        }
 
+        // Pass 2: all TEXTURED lead nodes together
+        for (int helix = 0; helix < 2; helix++) {
+            float phaseOffset = helix * 180f;
             double headRad = Math.toRadians(rot + phaseOffset + 270.0);
             double hx = tx + Math.cos(headRad) * radius;
             double hz = tz + Math.sin(headRad) * radius;

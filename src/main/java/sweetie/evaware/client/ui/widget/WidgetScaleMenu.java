@@ -223,16 +223,18 @@ public class WidgetScaleMenu implements QuickImports {
     }
 
     private void drawFlatButton(MatrixStack ms, float x, float y, float w, float h, float r, String label, float fontSize, boolean active, boolean hovered, int alpha) {
+        Color accent = UIColors.primary(alpha);
         Color borderColor = active
-                ? UIColors.primary(alpha)
+                ? accent
                 : (hovered ? ColorUtil.setAlpha(new Color(68, 74, 96), alpha) : ColorUtil.setAlpha(new Color(38, 41, 54), alpha));
         Color bgColor = active
-                ? ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.24f))
-                : ColorUtil.setAlpha(hovered ? new Color(30, 33, 46) : new Color(20, 22, 30), alpha);
+                ? UIColors.tintedSurface(UIColors.primary(), hovered ? 0.30f : 0.22f, Math.min(250, (int) (alpha * 0.97f)))
+                : ColorUtil.setAlpha(hovered ? new Color(30, 33, 46) : new Color(18, 20, 28), Math.min(248, (int) (alpha * 0.96f)));
 
         RenderUtil.RECT.draw(ms, x, y, w, h, r, borderColor);
+        RenderUtil.RECT.draw(ms, x + 0.7f, y + 0.7f, w - 1.4f, h - 1.4f, Math.max(0f, r - 0.5f), new Color(12, 13, 18, alpha));
         RenderUtil.RECT.draw(ms, x + 0.7f, y + 0.7f, w - 1.4f, h - 1.4f, Math.max(0f, r - 0.5f), bgColor);
-        Color textColor = active ? UIColors.primary(alpha) : (hovered ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.inactiveTextColor(alpha));
+        Color textColor = active ? accent : (hovered ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.inactiveTextColor(alpha));
         Fonts.SF_MEDIUM.drawCenteredText(ms, label, x + w * 0.5f, y + (h - fontSize) * 0.5f, fontSize, textColor);
     }
 

@@ -146,7 +146,8 @@ public class MediaPlayerWidget extends Widget {
 
         RenderUtil.RECT.draw(matrixStack, x, y, size, size, scaled(2f), bg);
         float iconSize = size * 0.54f;
-        Fonts.ICONS.drawCenteredText(matrixStack, glyph, x + size / 2f, y + size / 2f - iconSize / 2f, iconSize, UIColors.textColor(alpha));
+        Color glyphCol = accent ? UIColors.contrastText(bg, alpha) : UIColors.textColor(alpha);
+        Fonts.ICONS.drawCenteredText(matrixStack, glyph, x + size / 2f, y + size / 2f - iconSize / 2f, iconSize, glyphCol);
     }
 
     @Override

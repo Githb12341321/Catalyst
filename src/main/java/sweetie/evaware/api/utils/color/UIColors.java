@@ -53,4 +53,22 @@ public class UIColors {
     public Color middleColor(int alpha) { return getColor(currentTheme().getMiddleColor(), alpha); }
     public Color negativeColor() { return negativeColor(255); }
     public Color negativeColor(int alpha) { return getColor(currentTheme().getNegativeColor(), alpha); }
+
+    /**
+     * Returns dark text on bright fills (e.g. Obsidian light accent) and white text on dark/saturated fills.
+     */
+    public Color contrastText(Color background, int alpha) {
+        if (background == null) return new Color(250, 251, 255, alpha);
+        double luma = 0.299 * background.getRed() + 0.587 * background.getGreen() + 0.114 * background.getBlue();
+        return luma > 165.0 ? new Color(12, 13, 18, alpha) : new Color(250, 251, 255, alpha);
+    }
+
+    /**
+     * Returns a solid dark UI surface subtly tinted by the given accent color so borders and text always stay crisp.
+     */
+    public Color tintedSurface(Color accent, float mix, int alpha) {
+        Color base = new Color(18, 20, 28);
+        Color tinted = ColorUtil.lerp(base, accent != null ? accent : base, mix);
+        return ColorUtil.setAlpha(tinted, alpha);
+    }
 }

@@ -342,7 +342,7 @@ public class AltManagerScreen extends Screen implements QuickImports {
             Color border = ColorUtil.setAlpha(ColorUtil.interpolate(new Color(38, 41, 54), UIColors.primary(), selected ? 1f : tAnim), (int) (215 * openAnim));
             MenuBackground.drawGlassSurface(matrices, tx, tabY, tabW, tabH, 3.5f, fill, border);
 
-            Color txtColor = selected ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.textColor(alpha);
+            Color txtColor = selected ? UIColors.contrastText(fill, alpha) : UIColors.textColor(alpha);
             Fonts.PS_MEDIUM.drawCenteredText(matrices, tabs[i].label, tx + tabW * 0.5f, tabY + tabH * 0.5f - 3.8f, 7.6f, txtColor);
         }
 
