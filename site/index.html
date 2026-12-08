@@ -351,7 +351,7 @@
     let clIndex = 0, clFilter = 'all';
 
     const mods = [
-      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'SpookyTime'], ['Range', '3.0'], ['Move Fix', 'Free / Focus / Target']] },
+      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'Spooky / Grim'], ['Range', '3.0'], ['Move Fix', 'Free / Focus / Target']] },
       { name: 'Target Esp', on: true, params: [['Mode', '12 (3D & 2D)'], ['Hurt Color', 'True'], ['Size', '1.0']] },
       { name: 'Click GUI', on: true, params: [['Style', 'Panel / CS'], ['Scale', '0.85'], ['Width / Height', '82 / 190']] }
     ];
@@ -363,10 +363,15 @@
         latest: true,
         dateRu: '08 дек 2026',
         dateEn: '08 Dec 2026',
-        commit: 'f45c26c',
-        summaryRu: 'TargetESP 2D/3D, Crosshair Editor, Watermark, скейл виджетов, Aura MoveFix и Strict UI',
-        summaryEn: 'TargetESP 2D/3D, Crosshair Editor, Watermark, Widget Scale, Aura MoveFix & Strict UI',
+        commit: 'v3.0.14',
+        summaryRu: 'Ротация Grim, TargetESP 2D/3D, Crosshair Editor, Watermark, скейл виджетов и Strict UI',
+        summaryEn: 'Grim rotation, TargetESP 2D/3D, Crosshair Editor, Watermark, Widget Scale & Strict UI',
         items: [
+          {
+            type: 'add',
+            ru: '<strong>Ротация под Grim (<code>Aura -> Grim</code>)</strong>: нелинейная доводка с ограничением угловой скорости, модуляцией шага, защитой от <code>AimModulo360</code> / <code>ZeroPitch</code> и стабильным мультипоинтом.',
+            en: '<strong>GrimAC rotation (<code>Aura -> Grim</code>)</strong>: bounded angular velocity, step modulation, <code>AimModulo360</code> / zero-pitch protection, and stable core multipoint aiming.'
+          },
           {
             type: 'add',
             ru: '<strong>Target Esp — 9 новых 3D и 2D режимов</strong>: 3D (<code>Square 3D</code>, <code>Ring</code>, <code>Spiral</code>, <code>Soul</code>, <code>Box 3D</code>, <code>Crystal</code>), 2D (<code>Corners 2D</code>, <code>Marker 2D</code>, <code>Lock 2D</code>) и настройка <code>Hurt color</code>.',
@@ -468,8 +473,8 @@
             <h3>${entry.version} <span class="mono" style="color:var(--muted); font-size:13px;">${entry.build}</span></h3>
             <div class="cl-meta mono">${ru ? entry.dateRu : entry.dateEn} • COMMIT ${entry.commit}</div>
           </div>
-          <a href="https://github.com/Githb12341321/Catalyst/commit/${entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
-            ${ru ? 'Коммит на GitHub' : 'View Commit'}
+          <a href="https://github.com/Githb12341321/Catalyst/${entry.commit === 'v3.0.14' ? 'releases/tag/v3.0.14' : 'commit/' + entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
+            ${ru ? (entry.commit === 'v3.0.14' ? 'Релиз на GitHub' : 'Коммит на GitHub') : (entry.commit === 'v3.0.14' ? 'View Release' : 'View Commit')}
           </a>
         </div>
         <ul class="cl-entries">

@@ -56,7 +56,7 @@ public class AuraUtil implements QuickImports {
 
     public void onAttack(String mode) {
         switch (mode) {
-            case "Spooky Time" -> {
+            case "Spooky Time", "Grim" -> {
                 spookyHitNudgeX = MathUtil.randomInRange(-0.025f, 0.025f);
                 spookyHitNudgeY = MathUtil.randomInRange(-0.025f, 0.025f);
                 spookyHitNudgeZ = MathUtil.randomInRange(-0.025f, 0.025f);
@@ -81,7 +81,7 @@ public class AuraUtil implements QuickImports {
                 return getDvDPoint(entity);
             }
 
-            case "Spooky Time" -> {
+            case "Spooky Time", "Grim" -> {
                 return getSpookyTimePoint(entity);
                 //return getBestVector(entity, 0f);
             }

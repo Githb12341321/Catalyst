@@ -39,14 +39,16 @@ public class AuraModule extends Module {
     private final TargetManager targetManager = new TargetManager();
     public final CombatExecutor combatExecutor = new CombatExecutor();
     private final SpookyTimeRotation spookyTimeRotation = new SpookyTimeRotation(combatExecutor.combatManager().clickScheduler());
+    private final GrimRotation grimRotation = new GrimRotation();
 
     // aiming
     @Getter private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Smooth").values(
             "Smooth", "Snap", "HvH",
             "Matrix", "Vulcan",
-            "Spooky Time", "Fun Time", "Holy World", "Lony Grief", "Neuro"
+            "Spooky Time", "Fun Time", "Holy World", "Lony Grief", "Grim", "Neuro"
     ).onAction(() -> {
         spookyTimeRotation.reset();
+        grimRotation.reset();
         if (getAimMode().is("Neuro")) {
             if (predictor.isLoaded()) {
                 predictor.close();
@@ -113,6 +115,7 @@ public class AuraModule extends Module {
             RotationManager.getInstance().snapAndReset(this);
         }
         spookyTimeRotation.reset();
+        grimRotation.reset();
         predictor.close();
     }
 
@@ -121,6 +124,7 @@ public class AuraModule extends Module {
         targetManager.releaseTarget();
         target = null;
         spookyTimeRotation.reset();
+        grimRotation.reset();
 
         if (aimMode.is("Neuro") && !predictor.isLoaded()) {
             loadModel();
@@ -206,7 +210,7 @@ public class AuraModule extends Module {
                 RotationUtil.rayCastBox(target, aimVec)
         ) > getAttackDistance()) return;
 
-        if (aimMode.is("Spooky Time") && !mc.player.isGliding()) {
+        if ((aimMode.is("Spooky Time") || aimMode.is("Grim")) && !mc.player.isGliding()) {
             Rotation activeRot = RotationManager.getInstance().getRotation();
             if (options.isEnabled("Raytrace")) {
                 EntityHitResult trace = RaytracingUtil.raytraceEntity(
@@ -257,6 +261,7 @@ public class AuraModule extends Module {
         return switch (aimMode.getValue()) {
             case "HvH"  -> new InstantRotation();
             case "Spooky Time" -> spookyTimeRotation;
+            case "Grim" -> grimRotation;
             case "Holy World" -> new UniversalRotation(MathUtil.randomInRange(125, 155), MathUtil.randomInRange(30, 60), true, true);
             case "Vulcan" -> new UniversalRotation(120, 60, false, false);
             case "Lony Grief" -> new LonyGriefRotation();
