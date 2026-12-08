@@ -45,7 +45,7 @@ public class AuraModule extends Module {
     @Getter private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Smooth").values(
             "Smooth", "Snap", "HvH",
             "Matrix", "Vulcan",
-            "Spooky Time", "Fun Time", "Holy World", "Lony Grief", "Grim", "Neuro"
+            "Grim", "Neuro"
     ).onAction(() -> {
         spookyTimeRotation.reset();
         grimRotation.reset();

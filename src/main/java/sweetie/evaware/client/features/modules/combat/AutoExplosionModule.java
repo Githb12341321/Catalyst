@@ -42,7 +42,7 @@ import java.util.List;
 public class AutoExplosionModule extends Module {
     @Getter private static final AutoExplosionModule instance = new AutoExplosionModule();
 
-    private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Instant").values("Instant", "Lony Grief");
+    private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Instant").values("Instant");
     private final SliderSetting distance = new SliderSetting("Distance").value(3f).range(2.5f, 6f).step(0.1f);
     private final SliderSetting placeDelay = new SliderSetting("Place delay").value(2f).range(0f, 20f).step(1f);
     private final SliderSetting attackDelay = new SliderSetting("Attack delay").value(5f).range(0f, 20f).step(1f);
