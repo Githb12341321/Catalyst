@@ -1,6 +1,8 @@
 package sweetie.evaware.client.features.modules.combat;
 
 import lombok.Getter;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
@@ -14,6 +16,7 @@ import sweetie.evaware.api.module.ModuleRegister;
 import sweetie.evaware.api.module.setting.BooleanSetting;
 import sweetie.evaware.api.module.setting.ModeSetting;
 import sweetie.evaware.api.utils.other.NetworkUtil;
+import sweetie.evaware.api.utils.player.PlayerUtil;
 import sweetie.evaware.api.utils.rotation.manager.Rotation;
 import sweetie.evaware.api.utils.rotation.manager.RotationManager;
 import sweetie.evaware.client.features.modules.movement.AirStuckModule;
@@ -29,15 +32,30 @@ public class CriticalsModule extends Module {
         addSettings(mode, onlyAura);
     }
 
+    public static boolean isSlowFallOrWeb() {
+        return mc.player != null
+                && (mc.player.hasStatusEffect(StatusEffects.SLOW_FALLING) || PlayerUtil.isInWeb());
+    }
+
+    private static boolean isCritImpossible() {
+        return mc.player == null
+                || mc.player.hasStatusEffect(StatusEffects.BLINDNESS)
+                || mc.player.hasStatusEffect(StatusEffects.LEVITATION)
+                || mc.player.isInLava()
+                || mc.player.isClimbing()
+                || mc.player.isRiding()
+                || mc.player.hasVehicle()
+                || mc.player.isSubmergedInWater()
+                || mc.player.getAbilities().flying;
+    }
+
     public boolean canCritHit() {
         if (!isEnabled() || mc.player == null) return false;
+        if (!isSlowFallOrWeb() || isCritImpossible()) return false;
         if (onlyAura.getValue() && (!AuraModule.getInstance().isEnabled() || AuraModule.getInstance().target == null)) {
             return false;
         }
-        return switch (mode.getValue()) {
-            case "Grim" -> !mc.player.isOnGround();
-            default -> true;
-        };
+        return !mc.player.isOnGround() || PlayerUtil.isInWeb();
     }
 
     @Override
@@ -48,13 +66,13 @@ public class CriticalsModule extends Module {
             if (!(event.packet() instanceof PlayerInteractEntityC2SPacket interactPacket)) return;
             if (!isAttackPacket(interactPacket)) return;
 
-            if (onlyAura.getValue() && (!AuraModule.getInstance().isEnabled() || AuraModule.getInstance().target == null)) {
-                return;
-            }
-            if (isCritBlocked()) return;
-            // When AirStuck is already frozen with natural fallDistance > 0, avoid injecting extra Full Y packets that trigger Simulation setbacks.
-            if (AirStuckModule.getInstance().isEnabled() && AirStuckModule.getInstance().canAirCrit()) {
-                return;
+            if (!canCritHit()) return;
+
+            // Ensure server & client are not sprinting, otherwise critical hits are ignored.
+            mc.player.setSprinting(false);
+            if (mc.player.lastSprinting) {
+                mc.player.lastSprinting = false;
+                NetworkUtil.sendSilentPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.STOP_SPRINTING));
             }
 
             double x = AirStuckModule.getInstance().isEnabled() ? AirStuckModule.getInstance().getAnchorX() : mc.player.getX();
@@ -66,25 +84,17 @@ public class CriticalsModule extends Module {
             float pitch = rot.getPitch();
 
             switch (mode.getValue()) {
-                case "BravoHvH" -> {
+                case "BravoHvH", "Grim" -> {
                     if (!mc.player.isOnGround()) {
                         sendMicroFall(x, y, z, yaw, pitch);
-                    } else {
-                        sendPacketCrit(x, y, z, yaw, pitch, 0.0625, 1.0e-6);
+                    } else if (PlayerUtil.isInWeb()) {
+                        sendPacketCrit(x, y, z, yaw, pitch, 1.0e-4, 0.0);
                     }
-                    mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
-                }
-                case "Grim" -> {
-                    if (!mc.player.isOnGround()) {
-                        sendMicroFall(x, y, z, yaw, pitch);
-                        mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
-                    }
+                    mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.001);
                 }
                 case "Packet" -> {
-                    if (mc.player.isOnGround()) {
-                        sendPacketCrit(x, y, z, yaw, pitch, 0.0625, 0.0);
-                        mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
-                    }
+                    sendPacketCrit(x, y, z, yaw, pitch, 0.0625, 0.0);
+                    mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.001);
                 }
             }
         }));

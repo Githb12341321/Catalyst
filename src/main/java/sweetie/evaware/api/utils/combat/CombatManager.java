@@ -49,6 +49,7 @@ public class CombatManager implements QuickImports {
     public boolean shouldResetSprint() {
         if (mc.player == null) return false;
         if (AirStuckModule.getInstance().shouldStopSprint()) return true;
+        if (CriticalsModule.getInstance().canCritHit()) return true;
         if (configurable == null) return false;
         AuraModule aura = AuraModule.getInstance();
         if (!aura.isEnabled() || aura.target == null) return false;
@@ -74,7 +75,8 @@ public class CombatManager implements QuickImports {
                 mc.interactionManager.stopUsingItem(mc.player);
             }
 
-            boolean forceAirCrit = AirStuckModule.getInstance().shouldStopSprint();
+            boolean forceAirCrit = AirStuckModule.getInstance().shouldStopSprint()
+                    || CriticalsModule.getInstance().canCritHit();
             if (forceAirCrit) {
                 mc.player.setSprinting(false);
             } else {
