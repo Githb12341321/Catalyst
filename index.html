@@ -359,13 +359,13 @@
     const changelogHistory = [
       {
         version: 'v3.0.14',
-        build: '#03',
+        build: '#02',
         latest: true,
         dateRu: '08 дек 2026',
         dateEn: '08 Dec 2026',
         commit: 'f45c26c',
-        summaryRu: 'TargetESP (2D & 3D), статистика и иконка в Watermark, Move Fix в Aura',
-        summaryEn: 'TargetESP (2D & 3D), Watermark stats & logo, Aura Move Fix',
+        summaryRu: 'TargetESP 2D/3D, Crosshair Editor, Watermark, скейл виджетов, Aura MoveFix и Strict UI',
+        summaryEn: 'TargetESP 2D/3D, Crosshair Editor, Watermark, Widget Scale, Aura MoveFix & Strict UI',
         items: [
           {
             type: 'add',
@@ -374,12 +374,22 @@
           },
           {
             type: 'add',
-            ru: '<strong>Watermark — встроенные показатели</strong>: <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> и <code>Ping</code> переключаются прямо по ПКМ в чате (секция <code>Elements</code>, сохранение в <code>watermark.json</code>).',
+            ru: '<strong>Модуль Crosshair и редактор 17×17</strong>: режимы <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code>, рисование ЛКМ/ПКМ, симметрия, превью 1:1 и пресеты.',
+            en: '<strong>Crosshair module &amp; 17×17 canvas editor</strong>: <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code> modes, LMB/RMB painting, symmetry, 1:1 preview, and presets.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Скейл каждого HUD-виджета</strong>: настройки <code>&lt;Widget&gt; scale</code> (0.50–2.00) в <code>Interface</code> и всплывающее меню по ПКМ в чате.',
+            en: '<strong>Per-widget HUD scaling</strong>: individual <code>&lt;Widget&gt; scale</code> sliders (0.50–2.00) in <code>Interface</code> plus right-click scale popup in chat.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Watermark — встроенные показатели</strong>: <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> и <code>Ping</code> переключаются по ПКМ в чате (секция <code>Elements</code>, сохранение в <code>watermark.json</code>).',
             en: '<strong>Watermark — integrated telemetry</strong>: toggle <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code>, and <code>Ping</code> via right-click in chat (<code>Elements</code> section, saved to <code>watermark.json</code>).'
           },
           {
             type: 'chg',
-            ru: '<strong>Дизайн Watermark</strong>: голова игрока заменена на логотип клиента <code>Catalyst</code>, плашка полностью закруглена.',
+            ru: '<strong>Дизайн Watermark</strong>: голова игрока заменена на логотип клиента <code>Catalyst</code>, плашка закруглена.',
             en: '<strong>Watermark redesign</strong>: replaced player head with the <code>Catalyst</code> client icon and rounded the pill shell.'
           },
           {
@@ -388,41 +398,14 @@
             en: '<strong>Move Fix moved into Aura</strong>: unified <code>Move fix</code> setting with <code>Free</code>, <code>Focus</code>, and <code>Target</code> (active targeting).'
           },
           {
+            type: 'chg',
+            ru: '<strong>Strict UI и увеличенный лоадер</strong>: матовый тёмный стиль для HUD, меню, <code>Alt Manager</code> и <code>Crosshair Editor</code>; окно <code>catalyst-loader.exe</code> увеличено до <code>880×650</code> (<code>1.35×</code>).',
+            en: '<strong>Strict UI &amp; larger loader</strong>: matte dark style across HUD, menus, <code>Alt Manager</code>, and <code>Crosshair Editor</code>; <code>catalyst-loader.exe</code> expanded to <code>880×650</code> (<code>1.35×</code>).'
+          },
+          {
             type: 'rem',
             ru: 'Удалены отдельные виджеты <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> из <code>Interface</code> и самостоятельный модуль <code>Move Fix</code>.',
             en: 'Removed standalone <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> widgets from <code>Interface</code> and the separate <code>Move Fix</code> module.'
-          }
-        ]
-      },
-      {
-        version: 'v3.0.14',
-        build: '#02',
-        latest: false,
-        dateRu: '08 дек 2026',
-        dateEn: '08 Dec 2026',
-        commit: 'b6e2c03',
-        summaryRu: 'Strict UI, Crosshair Editor, скейл виджетов в чате, лоадер 880×650',
-        summaryEn: 'Strict UI, Crosshair Editor, per-widget chat scale, 880×650 loader',
-        items: [
-          {
-            type: 'add',
-            ru: '<strong>Модуль Crosshair и редактор 17×17</strong>: режимы <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code>, рисование ЛКМ/ПКМ, симметрия, превью 1:1 и пресеты.',
-            en: '<strong>Crosshair module &amp; 17×17 canvas editor</strong>: <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code> modes, LMB/RMB painting, symmetry, 1:1 preview, and presets.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Скейл каждого HUD-виджета</strong>: настройки <code>&lt;Widget&gt; scale</code> (0.50–2.00) в <code>Interface</code> и контекстное меню по ПКМ в чате.',
-            en: '<strong>Per-widget HUD scaling</strong>: individual <code>&lt;Widget&gt; scale</code> sliders (0.50–2.00) in <code>Interface</code> plus right-click scale popup in chat.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Strict UI</strong>: HUD-карточки, <code>Target Info</code>, <code>Media Player</code>, главное меню и <code>Alt Manager</code> переведены на строгий тёмно-матовый стиль.',
-            en: '<strong>Strict UI overhaul</strong>: HUD widgets, <code>Target Info</code>, <code>Media Player</code>, Main Menu, and <code>Alt Manager</code> redesigned to strict matte surfaces.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Увеличен Rust-лоадер</strong>: окно <code>catalyst-loader.exe</code> расширено до <code>880×650</code> с масштабированием интерфейса <code>1.35×</code>.',
-            en: '<strong>Larger Rust loader</strong>: expanded <code>catalyst-loader.exe</code> window to <code>880×650</code> with <code>1.35×</code> UI zoom.'
           }
         ]
       },
