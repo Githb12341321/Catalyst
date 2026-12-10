@@ -53,7 +53,7 @@ public class DiscordHook implements QuickImports {
                 } catch (Throwable ignored) {
                 }
             }
-        }, "Catalyst-Discord-RPC");
+        }, "Offline-Discord-RPC");
         updaterThread.setDaemon(true);
         updaterThread.start();
     }
@@ -81,7 +81,7 @@ public class DiscordHook implements QuickImports {
         RichPresence presence = RichPresence.builder()
                 .details(versionName)
                 .state(locationState)
-                .largeImageKey("ava")
+                .largeImageKey("https://raw.githubusercontent.com/Githb12341321/Catalyst/main/src/main/resources/assets/catalyst/icon.png")
                 .largeImageText(largeText)
                 .startTimestamp(startEpochSeconds)
                 .build();
