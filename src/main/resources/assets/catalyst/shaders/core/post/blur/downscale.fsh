@@ -1,4 +1,4 @@
-﻿#version 330
+#version 330
 
 #moj_import <catalyst:common.glsl>
 
