@@ -1,4 +1,4 @@
-# Catalyst (Minecraft 1.21.11 • Fabric 0.19.3)
+# Offline (Minecraft 1.21.11 • Fabric 0.19.3)
 
 - **Сайт**: https://githb12341321.github.io/Catalyst/
 - **Скачать лоадер (`catalyst-loader.exe`)**: https://github.com/Githb12341321/Catalyst/releases/latest/download/catalyst-loader.exe

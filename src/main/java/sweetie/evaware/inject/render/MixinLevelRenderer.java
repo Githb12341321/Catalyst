@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sweetie.evaware.client.features.modules.render.motionblur.MotionBlurModule;
+import sweetie.evaware.client.features.modules.render.SkyShaderModule;
 
 @Mixin(WorldRenderer.class)
 public class MixinLevelRenderer {
@@ -24,6 +25,12 @@ public class MixinLevelRenderer {
     @Inject(method = "render", at = @At("HEAD"))
     private void setMatrices(ObjectAllocator allocator, RenderTickCounter tickCounter, boolean renderBlockOutline, Camera camera, Matrix4f positionMatrix, Matrix4f basicProjectionMatrix, Matrix4f projectionMatrix, GpuBufferSlice fogBuffer, Vector4f fogColor, boolean renderSky, CallbackInfo ci) {
         MotionBlurModule.getInstance().shader.setFrameMotionBlur(positionMatrix, prevModelView, basicProjectionMatrix, prevProjection, cameraPos(camera), prevCameraPos);
+        SkyShaderModule.getInstance().captureFrame(positionMatrix, basicProjectionMatrix);
+    }
+
+    @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
+    private void hideCloudsWithSkyShader(CallbackInfo ci) {
+        if (SkyShaderModule.getInstance().isEnabled()) ci.cancel();
     }
 
     @Inject(method = "render", at = @At("RETURN"))

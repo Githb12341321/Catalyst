@@ -85,7 +85,7 @@ public class MicrosoftAuthService {
 
                     if (params.containsKey("code")) {
                         body = "<html><body style='background:#13111c;color:#e7d9ff;font-family:sans-serif;text-align:center;padding-top:60px'>"
-                                + "<h2>Catalyst Authentication Complete</h2>"
+                                + "<h2>Offline Authentication Complete</h2>"
                                 + "<p>You can close this browser tab and return to Minecraft.</p></body></html>";
                         codeFuture.complete(params.get("code"));
                     } else {

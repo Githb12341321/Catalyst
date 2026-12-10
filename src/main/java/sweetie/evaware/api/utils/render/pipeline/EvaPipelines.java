@@ -32,6 +32,18 @@ public class EvaPipelines {
             .withUniform(UBO, UniformType.UNIFORM_BUFFER)
             .build());
 
+    public final RenderPipeline SKY_SHADER = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.POST_EFFECT_PROCESSOR_SNIPPET)
+            .withLocation(id("pipeline/sky_shader"))
+            .withVertexShader(Identifier.ofVanilla("core/screenquad"))
+            .withFragmentShader(shader("post/sky/sky"))
+            .withSampler("SkySampler")
+            .withSampler("MainDepthSampler")
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthWrite(false)
+            .withUniform(UBO, UniformType.UNIFORM_BUFFER)
+            .build());
+
     public void register() {
     }
 

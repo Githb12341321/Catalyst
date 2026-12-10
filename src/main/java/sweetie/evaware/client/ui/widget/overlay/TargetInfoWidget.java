@@ -69,11 +69,11 @@ public class TargetInfoWidget extends Widget {
         int alpha = MathHelper.clamp((int) (anim * 255f), 0, 255);
         float x = getDraggable().getX();
         float y = getDraggable().getY();
-        float pad = scaled(5.5f);
-        float headSize = scaled(30f);
-        float width = scaled(148f);
+        float pad = scaled(7f);
+        float headSize = scaled(34f);
+        float width = scaled(164f);
         float height = headSize + pad * 2f;
-        float round = scaled(3.5f);
+        float round = scaled(7f);
 
         drawGlassCard(matrixStack, x, y, width, height, round, alpha, false);
 
@@ -129,8 +129,8 @@ public class TargetInfoWidget extends Widget {
                 scaled(8f), Duration.ofMillis(2400), Duration.ofMillis(1400));
 
         // Health bar at bottom of content
-        float barH = scaled(3.6f);
-        float barR = scaled(1.2f);
+        float barH = scaled(5f);
+        float barR = scaled(2.5f);
         float barY = y + height - pad - barH;
         String hpText = String.format("%.1f", enemyTotal);
         float hpTextSize = scaled(6.6f);

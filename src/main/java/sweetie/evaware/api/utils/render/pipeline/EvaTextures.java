@@ -21,4 +21,8 @@ public class EvaTextures {
     public GpuSampler nearest() {
         return RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
     }
+
+    public GpuSampler repeated() {
+        return RenderSystem.getSamplerCache().getRepeated(FilterMode.LINEAR, true);
+    }
 }

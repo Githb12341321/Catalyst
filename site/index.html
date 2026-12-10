@@ -358,9 +358,63 @@
 
     const changelogHistory = [
       {
+        version: 'v3.2.15',
+        build: '#08',
+        latest: true,
+        dateRu: '10 дек 2026',
+        dateEn: '10 Dec 2026',
+        commit: 'main',
+        summaryRu: 'Обновлённый Target HUD, Sky Shader и название Offline',
+        summaryEn: 'Updated Target HUD, Sky Shader and Offline branding',
+        items: [
+          {
+            type: 'chg',
+            ru: '<strong>Target HUD</strong>: увеличены карточка и аватар, обновлены скругления и полоса здоровья.',
+            en: '<strong>Target HUD</strong>: enlarged the card and avatar, updated corner rounding and health bar.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Sky Shader</strong>: добавлено анимированное небо; при включении модуля облака скрываются.',
+            en: '<strong>Sky Shader</strong>: added animated skies; clouds are hidden while the module is enabled.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Offline</strong>: обновлены имя JAR, страница авторизации и название лаунчера.',
+            en: '<strong>Offline</strong>: updated the JAR name, authentication page and launcher branding.'
+          }
+        ]
+      },
+      {
+        version: 'v3.1.18',
+        build: '#07',
+        latest: false,
+        dateRu: '10 дек 2026',
+        dateEn: '10 Dec 2026',
+        commit: 'v3.1.18',
+        summaryRu: 'Sky Shader: анимированное небо Galaxy, Sunset и Aurora с собственными панорамами',
+        summaryEn: 'Sky Shader: animated Galaxy, Sunset and Aurora skies with custom panoramas',
+        items: [
+          {
+            type: 'add',
+            ru: '<strong>Sky Shader (<code>Render → Sky Shader</code>)</strong>: заменяет небо Оверворлда на анимированную панораму. Режимы <code>Galaxy</code>, <code>Sunset</code> и <code>Aurora</code>, ползунки скорости, поворота, яркости и прозрачности.',
+            en: '<strong>Sky Shader (<code>Render → Sky Shader</code>)</strong>: replaces the overworld sky with an animated panorama. Modes <code>Galaxy</code>, <code>Sunset</code> and <code>Aurora</code>, with speed, rotation, brightness and opacity sliders.'
+          },
+          {
+            type: 'add',
+            ru: '<strong>Собственные текстуры</strong>: три бесшовные equirectangular-панорамы (1024×512) сгенерированы процедурно и лежат в ресурсах клиента — без внешних зависимостей и лицензионных ограничений.',
+            en: '<strong>Custom textures</strong>: three seamless 1024×512 equirectangular panoramas generated procedurally and shipped with the client — no external dependencies or licensing strings.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Аккуратное наложение</strong>: пасс рисуется после мира и маскируется по буферу глубины, поэтому блоки, вода и облака остаются нетронутыми, а солнце и луна уступают место панораме. Работает на NVIDIA, AMD и Intel.',
+            en: '<strong>Clean compositing</strong>: the pass runs after the world and is masked by the depth buffer, so blocks, water and clouds stay untouched while the sun and moon give way to the panorama. Works on NVIDIA, AMD and Intel.'
+          }
+        ]
+      },
+      {
         version: 'v3.1.17',
         build: '#06',
-        latest: true,
+        latest: false,
         dateRu: '10 дек 2026',
         dateEn: '10 Dec 2026',
         commit: 'v3.1.17',

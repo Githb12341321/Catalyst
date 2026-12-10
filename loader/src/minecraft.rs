@@ -1127,7 +1127,7 @@ fn spawn_minecraft(
         format!("\"-Djna.tmpdir={natives_fwd}\""),
         format!("\"-Dorg.lwjgl.system.SharedLibraryExtractPath={natives_fwd}\""),
         format!("\"-Dio.netty.native.workdir={natives_fwd}\""),
-        "-Dminecraft.launcher.brand=Catalyst".to_string(),
+        "-Dminecraft.launcher.brand=Offline".to_string(),
         "-Dminecraft.launcher.version=1.0.0".to_string(),
         "\"-DFabricMcEmu= net.minecraft.client.main.Main \"".to_string(),
     ];
