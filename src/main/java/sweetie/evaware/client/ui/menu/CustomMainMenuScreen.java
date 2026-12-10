@@ -224,7 +224,7 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
                 iconSize,
                 iconSize,
                 0.5f,
-                ColorUtil.setAlpha(Color.WHITE, alpha),
+                UIColors.gradient(0, alpha),
                 0f, 0f, 1f, 1f,
                 FileUtil.getImage("interface/logo")
         );

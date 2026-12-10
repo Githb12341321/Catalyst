@@ -8,7 +8,7 @@ import java.io.File;
 @UtilityClass
 public class ClientInfo {
     public final String MOD_ID = "catalyst";
-    public final String NAME = "Catalyst";
+    public final String NAME = "Offline";
     public final String VERSION = FabricLoader.getInstance().getModContainer(MOD_ID).get().getMetadata().getVersion().getFriendlyString();
 
     public final String GAME_PATH = new File(System.getProperty("user.dir")).getAbsolutePath();

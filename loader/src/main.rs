@@ -47,7 +47,7 @@ fn main() -> eframe::Result {
     };
 
     eframe::run_native(
-        "Catalyst Loader",
+        "Offline Loader",
         options,
         Box::new(|cc| Ok(Box::new(CatalystLoaderApp::new(cc)))),
     )
@@ -70,69 +70,69 @@ struct LoaderTheme {
 
 const THEMES: &[LoaderTheme] = &[
     LoaderTheme {
-        name: "Catalyst",
-        window_bg: Color32::from_rgb(12, 13, 20),
-        card_bg: Color32::from_rgb(20, 19, 30),
-        inner_bg: Color32::from_rgb(14, 14, 23),
-        elevated_bg: Color32::from_rgb(28, 26, 42),
-        border: Color32::from_rgb(52, 50, 74),
-        primary: Color32::from_rgb(148, 92, 255),
-        secondary: Color32::from_rgb(255, 58, 138),
-        text: Color32::from_rgb(245, 243, 255),
-        muted: Color32::from_rgb(156, 154, 178),
-        positive: Color32::from_rgb(86, 240, 148),
+        name: "Offline",
+        window_bg: Color32::from_rgb(13, 13, 13),
+        card_bg: Color32::from_rgb(21, 21, 21),
+        inner_bg: Color32::from_rgb(15, 15, 15),
+        elevated_bg: Color32::from_rgb(28, 28, 28),
+        border: Color32::from_rgb(53, 53, 53),
+        primary: Color32::from_rgb(127, 127, 127),
+        secondary: Color32::from_rgb(126, 126, 126),
+        text: Color32::from_rgb(245, 245, 245),
+        muted: Color32::from_rgb(157, 157, 157),
+        positive: Color32::from_rgb(183, 183, 183),
     },
     LoaderTheme {
         name: "Obsidian",
-        window_bg: Color32::from_rgb(12, 13, 18),
-        card_bg: Color32::from_rgb(22, 24, 32),
-        inner_bg: Color32::from_rgb(16, 17, 23),
-        elevated_bg: Color32::from_rgb(34, 37, 48),
-        border: Color32::from_rgb(58, 62, 78),
-        primary: Color32::from_rgb(224, 228, 240),
-        secondary: Color32::from_rgb(138, 144, 162),
-        text: Color32::from_rgb(250, 251, 255),
-        muted: Color32::from_rgb(156, 162, 178),
-        positive: Color32::from_rgb(86, 240, 148),
+        window_bg: Color32::from_rgb(13, 13, 13),
+        card_bg: Color32::from_rgb(24, 24, 24),
+        inner_bg: Color32::from_rgb(17, 17, 17),
+        elevated_bg: Color32::from_rgb(37, 37, 37),
+        border: Color32::from_rgb(63, 63, 63),
+        primary: Color32::from_rgb(228, 228, 228),
+        secondary: Color32::from_rgb(144, 144, 144),
+        text: Color32::from_rgb(251, 251, 251),
+        muted: Color32::from_rgb(162, 162, 162),
+        positive: Color32::from_rgb(183, 183, 183),
     },
     LoaderTheme {
         name: "Phonk Neon",
-        window_bg: Color32::from_rgb(14, 12, 22),
-        card_bg: Color32::from_rgb(20, 16, 30),
-        inner_bg: Color32::from_rgb(12, 12, 20),
-        elevated_bg: Color32::from_rgb(30, 22, 44),
-        border: Color32::from_rgb(62, 42, 74),
-        primary: Color32::from_rgb(255, 42, 109),
-        secondary: Color32::from_rgb(147, 51, 234),
-        text: Color32::from_rgb(248, 244, 255),
-        muted: Color32::from_rgb(160, 148, 178),
-        positive: Color32::from_rgb(86, 240, 148),
+        window_bg: Color32::from_rgb(14, 14, 14),
+        card_bg: Color32::from_rgb(19, 19, 19),
+        inner_bg: Color32::from_rgb(13, 13, 13),
+        elevated_bg: Color32::from_rgb(27, 27, 27),
+        border: Color32::from_rgb(52, 52, 52),
+        primary: Color32::from_rgb(113, 113, 113),
+        secondary: Color32::from_rgb(101, 101, 101),
+        text: Color32::from_rgb(246, 246, 246),
+        muted: Color32::from_rgb(155, 155, 155),
+        positive: Color32::from_rgb(183, 183, 183),
     },
     LoaderTheme {
         name: "Crimson",
-        window_bg: Color32::from_rgb(14, 8, 8),
-        card_bg: Color32::from_rgb(28, 14, 14),
-        inner_bg: Color32::from_rgb(18, 9, 9),
-        elevated_bg: Color32::from_rgb(48, 22, 22),
-        border: Color32::from_rgb(78, 36, 36),
-        primary: Color32::from_rgb(227, 87, 87),
-        secondary: Color32::from_rgb(143, 45, 45),
-        text: Color32::from_rgb(255, 226, 226),
-        muted: Color32::from_rgb(205, 148, 148),
-        positive: Color32::from_rgb(86, 240, 148),
+        window_bg: Color32::from_rgb(10, 10, 10),
+        card_bg: Color32::from_rgb(18, 18, 18),
+        inner_bg: Color32::from_rgb(12, 12, 12),
+        elevated_bg: Color32::from_rgb(30, 30, 30),
+        border: Color32::from_rgb(49, 49, 49),
+        primary: Color32::from_rgb(129, 129, 129),
+        secondary: Color32::from_rgb(74, 74, 74),
+        text: Color32::from_rgb(235, 235, 235),
+        muted: Color32::from_rgb(165, 165, 165),
+        positive: Color32::from_rgb(183, 183, 183),
     },
     LoaderTheme {
         name: "Lavender",
-        window_bg: Color32::from_rgb(18, 18, 28),
-        card_bg: Color32::from_rgb(32, 32, 50),
-        inner_bg: Color32::from_rgb(24, 24, 38),
-        elevated_bg: Color32::from_rgb(48, 48, 76),
-        border: Color32::from_rgb(72, 72, 108),
-        primary: Color32::from_rgb(173, 176, 255),
-        secondary: Color32::from_rgb(136, 135, 202),
+        window_bg: Color32::from_rgb(19, 19, 19),
+        card_bg: Color32::from_rgb(34, 34, 34),
+        inner_bg: Color32::from_rgb(26, 26, 26),
+        elevated_bg: Color32::from_rgb(51, 51, 51),
+        border: Color32::from_rgb(76, 76, 76),
+        primary: Color32::from_rgb(184, 184, 184),
+        secondary: Color32::from_rgb(143, 143, 143),
         text: Color32::from_rgb(255, 255, 255),
-        muted: Color32::from_rgb(187, 187, 204),
-        positive: Color32::from_rgb(86, 240, 148),
+        muted: Color32::from_rgb(189, 189, 189),
+        positive: Color32::from_rgb(183, 183, 183),
     },
 ];
 
@@ -208,10 +208,10 @@ impl CatalystLoaderApp {
             config.language = "RU".to_string();
         }
         if config.theme.is_empty() {
-            config.theme = "Catalyst".to_string();
+            config.theme = "Offline".to_string();
         }
         if config.username.trim().is_empty() {
-            config.username = "CatalystUser".to_string();
+            config.username = "OfflineUser".to_string();
         }
         if config.ram_mb == 0 {
             config.ram_mb = 4096;
@@ -458,8 +458,8 @@ impl CatalystLoaderApp {
                         st.detail = "100%".to_string();
                         st.status = tr(
                             is_ru,
-                            "Игра запущена с Catalyst!",
-                            "Minecraft launched with Catalyst!",
+                            "Игра запущена с Offline!",
+                            "Minecraft launched with Offline!",
                         )
                         .to_string();
                     }
@@ -703,7 +703,7 @@ impl eframe::App for CatalystLoaderApp {
             painter.text(
                 Pos2::new(full_rect.left() + 45.0, full_rect.top() + 24.0),
                 Align2::LEFT_CENTER,
-                "CATALYST",
+                "OFFLINE",
                 FontId::proportional(17.5),
                 theme.primary,
             );
@@ -812,7 +812,7 @@ impl eframe::App for CatalystLoaderApp {
                 painter.text(
                     drop_banner.center(),
                     Align2::CENTER_CENTER,
-                    tr(is_ru, "Отпустите .jar файл, чтобы установить мод в Catalyst", "Drop .jar file to install into Catalyst mods"),
+                    tr(is_ru, "Отпустите .jar файл, чтобы установить мод в Offline", "Drop .jar file to install into Offline mods"),
                     FontId::proportional(11.0),
                     theme.primary,
                 );
@@ -833,7 +833,7 @@ impl eframe::App for CatalystLoaderApp {
                     painter.text(
                         Pos2::new(card_rect.left() + 18.0, card_rect.top() + 22.0),
                         Align2::LEFT_CENTER,
-                        tr(is_ru, "Catalyst Client • Автономный запуск", "Catalyst Client • Standalone Launch"),
+                        tr(is_ru, "Offline Client • Автономный запуск", "Offline Client • Standalone Launch"),
                         FontId::proportional(15.5),
                         theme.text,
                     );
@@ -942,7 +942,7 @@ impl eframe::App for CatalystLoaderApp {
                         }
                     } else {
                         let msg = if snapshot.mod_installed {
-                            tr(is_ru, "Мод Catalyst активен • можно добавлять свои моды во вкладке «Моды»", "Catalyst mod active • add custom mods in the Mods tab")
+                            tr(is_ru, "Мод Offline активен • можно добавлять свои моды во вкладке «Моды»", "Offline mod active • add custom mods in the Mods tab")
                         } else {
                             tr(is_ru, "Укажите REPO сверху, перетащите .jar сюда или выберите файл", "Set REPO above, drop a .jar here, or pick a file")
                         };

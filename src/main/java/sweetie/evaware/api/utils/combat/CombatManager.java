@@ -53,7 +53,8 @@ public class CombatManager implements QuickImports {
         if (configurable == null) return false;
         AuraModule aura = AuraModule.getInstance();
         if (!aura.isEnabled() || aura.target == null) return false;
-        if (!configurable.onlyCrits || mc.player.isOnGround() || shouldCancelCrit()) return false;
+        if ((!configurable.onlyCrits && !aura.getAimMode().is("Spooky Time"))
+                || mc.player.isOnGround() || shouldCancelCrit()) return false;
 
         if (mc.player.getEyePos().distanceTo(RotationUtil.getSpot(aura.target)) > configurable.distance + 0.65f) {
             return false;
@@ -87,7 +88,10 @@ public class CombatManager implements QuickImports {
             if (!forceAirCrit) {
                 sprintManager.packetSprint(true);
             }
-            clickScheduler.recalculate(500);
+            AuraModule aura = AuraModule.getInstance();
+            long delay = aura.isEnabled() && aura.getAimMode().is("Spooky Time")
+                    ? java.util.concurrent.ThreadLocalRandom.current().nextLong(500L, 576L) : 500L;
+            clickScheduler.recalculate(delay);
 
             FunTimeRotation.attackCount++;
         }

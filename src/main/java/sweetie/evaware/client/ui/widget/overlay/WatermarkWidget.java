@@ -95,7 +95,7 @@ public class WatermarkWidget extends Widget {
 
         float iconX = x + pad;
         float iconY = y + (height - iconSize) / 2f;
-        RenderUtil.TEXTURE_RECT.draw(matrixStack, iconX, iconY, iconSize, iconSize, 0f, Color.WHITE, 0f, 0f, 1f, 1f, FileUtil.getImage("interface/logo"));
+        RenderUtil.TEXTURE_RECT.draw(matrixStack, iconX, iconY, iconSize, iconSize, 0f, UIColors.gradient(0), 0f, 0f, 1f, 1f, FileUtil.getImage("interface/logo"));
 
         float textX = iconX + iconSize + gap;
         float brandY = y + (height - fontSize) / 2f;

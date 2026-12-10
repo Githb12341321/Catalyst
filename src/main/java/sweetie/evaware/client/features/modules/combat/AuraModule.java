@@ -45,7 +45,7 @@ public class AuraModule extends Module {
     @Getter private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Smooth").values(
             "Smooth", "Snap", "HvH",
             "Matrix", "Vulcan",
-            "Grim", "Neuro"
+            "Grim", "Neuro", "Spooky Time"
     ).onAction(() -> {
         spookyTimeRotation.reset();
         grimRotation.reset();
@@ -73,7 +73,7 @@ public class AuraModule extends Module {
 
     @Getter private final ModeSetting moveFix = new ModeSetting("Move fix").value("Free").values("Free", "Focus", "Target");
     private final BooleanSetting clientLook = new BooleanSetting("Client look").value(false);
-    private final BooleanSetting snapOnStop = new BooleanSetting("Snap on stop").value(true)
+    private final BooleanSetting snapOnStop = new BooleanSetting("Snap on stop").value(false)
             .setVisible(() -> aimMode.is("Spooky Time"));
 
     private boolean isSpookySnapActive() {
@@ -204,6 +204,14 @@ public class AuraModule extends Module {
                         options.getList()
                 )
         );
+
+        if (aimMode.is("Spooky Time")) {
+            if (mc.player.isOnGround() || mc.player.fallDistance <= 0f
+                    || mc.player.isSprinting() || combatExecutor.combatManager().shouldCancelCrit()) return;
+            EntityHitResult trace = RaytracingUtil.raytraceEntity(
+                    getAttackDistance(), RotationManager.getInstance().getRotation(), options.isEnabled("Ignore walls"));
+            if (trace == null || trace.getEntity() != target) return;
+        }
 
         Vec3d aimVec = getTargetVector(target);
         if (mc.player.getEyePos().distanceTo(

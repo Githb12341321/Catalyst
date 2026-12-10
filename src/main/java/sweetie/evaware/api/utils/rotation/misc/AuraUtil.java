@@ -160,7 +160,10 @@ public class AuraUtil implements QuickImports {
         // Phase 1: Search compact center/chest core multipoints so hits stay solidly inside the hitbox.
         best = searchSpookyGrid(eye, box, coreY, coreXz, idealRelY, currentRot, attackDist, ignoreWalls, 0.0, best);
 
-        // Phase 2: Only check wider head/leg/side multipoints if core points are occluded or out of attack reach.
+        if (aura.getAimMode().is("Spooky Time")) {
+            best = searchSpookyGrid(eye, box, coreY, SPOOKY_EDGE_XZ_OFFSETS,
+                    idealRelY, currentRot, attackDist, ignoreWalls, 3.0, best);
+        }
         boolean bestInReach = best.visible() && eye.distanceTo(boxPointFromRel(box, best.rx(), best.ry(), best.rz())) <= attackDist;
         if (!bestInReach) {
             float[] allY = concatY(coreY, SPOOKY_FALLBACK_Y_LAYERS);

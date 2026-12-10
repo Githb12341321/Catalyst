@@ -259,7 +259,7 @@ where
     // 1. Update / install Catalyst mod (GitHub release, URL, or local dev jar)
     if let Some(repo) = parse_github_repo(source) {
         on_progress(
-            tr(is_ru, "Проверка релиза Catalyst на GitHub...", "Checking Catalyst GitHub release..."),
+            tr(is_ru, "Проверка релиза Offline на GitHub...", "Checking Offline GitHub release..."),
             0.04,
         );
         let release = fetch_latest_github_release(&repo)?;
@@ -282,7 +282,7 @@ where
     } else if !mods::is_catalyst_mod_installed(&mods_path) {
         if let Some(local_jar) = mods::find_local_dev_mod_jar() {
             on_progress(
-                tr(is_ru, "Копирование локальной сборки Catalyst...", "Copying local Catalyst build..."),
+                tr(is_ru, "Копирование локальной сборки Offline...", "Copying local Offline build..."),
                 0.08,
             );
             mods::import_local_jar(&local_jar, &mods_path)?;
@@ -359,7 +359,7 @@ where
 
     // 7. Launch Fabric + Minecraft directly via javaw.exe
     on_progress(
-        tr(is_ru, "Запуск Minecraft + Catalyst...", "Launching Minecraft + Catalyst..."),
+        tr(is_ru, "Запуск Minecraft + Offline...", "Launching Minecraft + Offline..."),
         0.96,
     );
     let mut classpath_entries: Vec<PathBuf> = resolved_libs
@@ -403,7 +403,7 @@ where
     F: FnMut(String, f32),
 {
     on_progress(
-        tr(is_ru, "Скачивание сборки Catalyst...", "Downloading Catalyst build..."),
+        tr(is_ru, "Скачивание сборки Offline...", "Downloading Offline build..."),
         0.06,
     );
     let client = http_client(300)?;
@@ -452,7 +452,7 @@ where
             on_progress(
                 format!(
                     "{} ({:.1}/{:.1} MB)",
-                    tr(is_ru, "Загрузка Catalyst...", "Downloading Catalyst..."),
+                    tr(is_ru, "Загрузка Offline...", "Downloading Offline..."),
                     downloaded as f64 / 1_048_576.0,
                     total as f64 / 1_048_576.0
                 ),

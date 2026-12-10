@@ -61,9 +61,9 @@ if not "%BUILD_ERR%"=="0" exit /b %BUILD_ERR%
 set "OUT_EXE=%~dp0target\release\catalyst-loader.exe"
 
 :after_build
-copy /Y "%OUT_EXE%" "%~dp0catalyst-loader.exe" >nul
+copy /Y "%OUT_EXE%" "%~dp0offline-loader.exe" >nul
 if errorlevel 1 exit /b %ERRORLEVEL%
-if exist "%~dp0..\assets\icons\catalyst.ico" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0embed_icon.ps1" -ExePath "%~dp0catalyst-loader.exe" -IcoPath "%~dp0..\assets\icons\catalyst.ico"
+if exist "%~dp0..\assets\icons\offline.ico" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0embed_icon.ps1" -ExePath "%~dp0offline-loader.exe" -IcoPath "%~dp0..\assets\icons\offline.ico"
 )
-echo Built "%~dp0catalyst-loader.exe"
+echo Built "%~dp0offline-loader.exe"

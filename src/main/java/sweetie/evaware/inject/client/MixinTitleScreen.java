@@ -19,7 +19,7 @@ public abstract class MixinTitleScreen extends Screen {
 
     @Inject(method = "init", at = @At("RETURN"))
     private void addCatalystMenuButton(CallbackInfo ci) {
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Catalyst GUI"), button -> {
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("Offline GUI"), button -> {
             CustomMainMenuScreen.setUseVanillaMenu(false);
             MinecraftClient.getInstance().setScreen(CustomMainMenuScreen.getInstance());
         }).dimensions(this.width - 104, 8, 96, 20).build());

@@ -3,7 +3,7 @@
 	"schemaVersion": 1,
 	"id": "catalyst",
 	"version": "${version}",
-	"name": "Catalyst",
+	"name": "Offline",
 	"description": "So Sweetie (Fox)",
 	"authors": [
 		"Remila"
