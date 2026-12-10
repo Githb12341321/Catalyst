@@ -358,9 +358,31 @@
 
     const changelogHistory = [
       {
+        version: 'v3.1.17',
+        build: '#06',
+        latest: true,
+        dateRu: '10 дек 2026',
+        dateEn: '10 Dec 2026',
+        commit: 'v3.1.17',
+        summaryRu: 'Фикс шейдеров: убран BOM, главное меню и ClickGUI снова работают на AMD и Intel',
+        summaryEn: 'Shader fix: stripped BOM, main menu and ClickGUI render on AMD and Intel again',
+        items: [
+          {
+            type: 'chg',
+            ru: '<strong>Фикс компиляции шейдеров</strong>: из всех <code>.vsh</code>/<code>.fsh</code>/<code>.glsl</code> удалён UTF-8 BOM. AMD Radeon (и строгие GL 3.3 драйверы) падали с <code>0:2: unexpected token</code> на <code>catalyst:core/rect/texture_rect</code>, из-за чего не собирался пайплайн и не показывалось кастомное меню.',
+            en: '<strong>Shader compile fix</strong>: removed the UTF-8 BOM from every <code>.vsh</code>/<code>.fsh</code>/<code>.glsl</code> source. AMD Radeon (and strict GL 3.3 drivers) failed with <code>0:2: unexpected token</code> on <code>catalyst:core/rect/texture_rect</code>, breaking the pipeline and hiding the custom menu.'
+          },
+          {
+            type: 'chg',
+            ru: '<strong>Совместимость</strong>: шейдеры теперь грузятся одинаково на NVIDIA, AMD и Intel; ванильные пайплайны <code>minecraft:core/gui</code> больше не отваливаются вместе с ресурспаком.',
+            en: '<strong>Compatibility</strong>: shaders now load identically on NVIDIA, AMD, and Intel; vanilla <code>minecraft:core/gui</code> pipelines no longer fail with the resource reload.'
+          }
+        ]
+      },
+      {
         version: 'v3.1.16',
         build: '#05',
-        latest: true,
+        latest: false,
         dateRu: '10 дек 2026',
         dateEn: '10 Dec 2026',
         commit: 'v3.1.16',
