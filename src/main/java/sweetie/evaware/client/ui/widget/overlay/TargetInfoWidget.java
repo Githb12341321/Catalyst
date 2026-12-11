@@ -75,7 +75,7 @@ public class TargetInfoWidget extends Widget {
         float height = headSize + pad * 2f;
         float round = scaled(7f);
 
-        drawGlassCard(matrixStack, x, y, width, height, round, alpha, false);
+        drawHudCard(matrixStack, x, y, width, height, round, alpha);
 
         float hurtFactor = target.hurtTime > 0 ? Math.min(1f, target.hurtTime / 10f) : 0f;
         Color headTint = ColorUtil.interpolate(

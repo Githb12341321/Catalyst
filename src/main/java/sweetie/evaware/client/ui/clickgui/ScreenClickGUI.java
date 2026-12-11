@@ -202,13 +202,13 @@ public class ScreenClickGUI extends Screen implements QuickImports {
         float round = 5.0f * s;
         boolean hovered = MouseUtil.isHovered(mouseX, mouseY, searchX, searchY, searchW, searchH);
         Color border = searchFocused
-                ? UIColors.primary((int) (alpha * 0.72f))
-                : new Color(235, 240, 255, (int) (alpha * (hovered ? 0.24f : 0.14f)));
+                ? UIColors.primary((int) (alpha * 0.78f))
+                : new Color(235, 240, 255, (int) (alpha * (hovered ? 0.26f : 0.14f)));
 
         RenderUtil.RECT.draw(ms, searchX - 1.2f, searchY - 0.6f, searchW + 2.4f, searchH + 2.2f, round + 1f,
-                new Color(3, 4, 8, (int) (alpha * 0.42f)));
+                new Color(0, 0, 0, (int) (alpha * 0.30f)));
         ClickGuiStyleUtil.drawBorderedBox(ms, searchX, searchY, searchW, searchH, round, 0.7f,
-                new Color(12, 13, 18, (int) (alpha * 0.88f)), border);
+                new Color(12, 13, 18, (int) (alpha * 0.90f)), border);
 
         float font = Math.min(6.8f * s, searchPillH * 0.43f);
         boolean showCursor = searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L;

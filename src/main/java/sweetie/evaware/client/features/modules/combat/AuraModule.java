@@ -30,6 +30,7 @@ import sweetie.evaware.api.utils.rotation.manager.RotationStrategy;
 import sweetie.evaware.api.utils.rotation.rotations.*;
 import sweetie.evaware.api.utils.task.TaskPriority;
 import sweetie.evaware.client.features.modules.combat.elytratarget.ElytraTargetModule;
+import sweetie.evaware.client.features.modules.movement.AirStuckModule;
 
 @ModuleRegister(name = "Aura", category = Category.COMBAT)
 public class AuraModule extends Module {
@@ -104,7 +105,14 @@ public class AuraModule extends Module {
     }
 
     public float getAttackDistance() {
-        return (mc.player.isGliding() && elytraOverride.getValue()) ? elytraDistance.getValue() : distance.getValue();
+        float base = (mc.player.isGliding() && elytraOverride.getValue())
+                ? elytraDistance.getValue()
+                : distance.getValue();
+        AirStuckModule airStuck = AirStuckModule.getInstance();
+        if (airStuck.isBravoHvHActive()) {
+            base = Math.max(base, airStuck.getBravoAttackRange());
+        }
+        return base;
     }
 
     @Override
@@ -132,7 +140,16 @@ public class AuraModule extends Module {
     }
 
     public void loadModel() {
-        predictor.loadModel("Default");
+        try {
+            predictor.loadModel("Default");
+        } catch (Throwable unavailable) {
+            System.err.println("[Offline/Aura] Neuro predictor unavailable: " + unavailable);
+            // Light builds omit the CatBoost native/models. Fall back instead of
+            // letting the combat tick crash when Neuro was selected.
+            if (aimMode.is("Neuro")) {
+                aimMode.setValue("Smooth");
+            }
+        }
     }
 
     @Override

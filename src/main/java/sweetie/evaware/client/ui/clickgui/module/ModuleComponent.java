@@ -139,6 +139,16 @@ public class ModuleComponent extends ExpandableComponent {
                     headerFill, cardBorder);
         }
 
+        // Aurora cap: lit when the module is active, faint on hover.
+        float capStrength = Math.max(enabled, hovered * 0.38f);
+        if (capStrength > 0.03f) {
+            int capAlpha = (int) (fullAlpha * capStrength * 0.92f);
+            float capInset = scaled(4.5f);
+            RenderUtil.GRADIENT_RECT.draw(ms, getX() + capInset, getY(), getWidth() - capInset * 2f, 1.05f, 0.5f,
+                    UIColors.primary(capAlpha), UIColors.secondary(capAlpha),
+                    UIColors.primary(capAlpha), UIColors.secondary(capAlpha));
+        }
+
         float nameAnim = 1f - (float) bindAnimation.getValue();
         float bindAnim = (float) bindAnimation.getValue();
         float fontSize = scaled(6.9f);

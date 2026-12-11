@@ -10,6 +10,8 @@ import sweetie.evaware.api.module.Module;
 import sweetie.evaware.api.module.ModuleManager;
 import sweetie.evaware.api.utils.animation.AnimationUtil;
 import sweetie.evaware.api.utils.animation.Easing;
+import sweetie.evaware.api.utils.color.ColorUtil;
+import sweetie.evaware.api.utils.color.UIColors;
 import sweetie.evaware.api.utils.math.MouseUtil;
 import sweetie.evaware.api.utils.render.RenderUtil;
 import sweetie.evaware.api.utils.render.ScissorUtil;
@@ -142,12 +144,41 @@ public class Panel extends UIComponent {
         // Dark frosted glass panel matching Nursultan aesthetic with thin outer border
         ClickGuiStyleUtil.drawPanelShell(ms, getX(), getY(), getWidth(), getHeight(), round, fullAlpha, 0.16f);
 
-        // Clean centered category title without icons or heavy underline
+        // Aurora header: gradient tick, left title, live module-count chip.
         float headerH = getHeaderHeight();
-        float fontSize = scaled(8.4f);
-        Fonts.SF_BOLD.drawCenteredText(ms, category.getLabel(), getX() + getWidth() / 2f,
-                getY() + (headerH - fontSize) / 2f + scaled(1f), fontSize,
+        float fontSize = scaled(7.6f);
+        float tickW = scaled(2.2f);
+        float tickH = scaled(8.4f);
+        float tickX = getX() + scaled(6f);
+        float tickY = getY() + (headerH - tickH) / 2f;
+        RenderUtil.GRADIENT_RECT.draw(ms, tickX, tickY, tickW, tickH, tickW * 0.5f,
+                UIColors.primary(fullAlpha), UIColors.secondary(fullAlpha),
+                UIColors.primary(fullAlpha), UIColors.secondary(fullAlpha));
+
+        String countText = String.valueOf(moduleComponents.size());
+        float chipFont = scaled(5.5f);
+        float chipW = Math.max(scaled(12f), Fonts.SF_MEDIUM.getWidth(countText, chipFont) + scaled(7f));
+        float chipH = scaled(10f);
+        float chipX = getX() + getWidth() - scaled(5f) - chipW;
+        float chipY = getY() + (headerH - chipH) / 2f;
+        ClickGuiStyleUtil.drawBorderedBox(ms, chipX, chipY, chipW, chipH, chipH * 0.5f, 0.6f,
+                ColorUtil.setAlpha(UIColors.primary(), (int) (fullAlpha * 0.14f)),
+                ColorUtil.setAlpha(UIColors.primary(), (int) (fullAlpha * 0.34f)));
+        Fonts.SF_BOLD.drawCenteredText(ms, countText, chipX + chipW * 0.5f, chipY + (chipH - chipFont) * 0.5f,
+                chipFont, UIColors.primary(fullAlpha));
+
+        float titleX = tickX + tickW + scaled(4.5f);
+        float titleMaxW = Math.max(scaled(10f), chipX - titleX - scaled(3f));
+        ScissorUtil.start(ms, titleX, getY(), titleMaxW, headerH);
+        Fonts.SF_BOLD.drawText(ms, category.getLabel(), titleX,
+                getY() + (headerH - fontSize) / 2f + scaled(0.6f), fontSize,
                 new Color(246, 248, 255, fullAlpha));
+        ScissorUtil.stop(ms);
+
+        RenderUtil.GRADIENT_RECT.draw(ms, getX() + scaled(4.5f), getY() + headerH - scaled(0.5f),
+                Math.max(1f, getWidth() - scaled(9f)), Math.max(0.7f, scaled(0.7f)), 0f,
+                UIColors.primary((int) (fullAlpha * 0.30f)), ColorUtil.setAlpha(Color.WHITE, (int) (fullAlpha * 0.05f)),
+                UIColors.primary((int) (fullAlpha * 0.30f)), ColorUtil.setAlpha(Color.WHITE, (int) (fullAlpha * 0.05f)));
 
         float bodyY = getY() + headerH;
         ScissorUtil.start(ms, getX() + scaled(1.5f), bodyY, Math.max(1f, getWidth() - scaled(3f)), bodyH);

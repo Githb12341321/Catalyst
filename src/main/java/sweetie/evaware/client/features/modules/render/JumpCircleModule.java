@@ -47,7 +47,7 @@ public class JumpCircleModule extends Module {
     }
 
     private String texture() {
-        return "circle/" + (texture.is("Lean") ? "lean" : "glow_fat");
+        return texture.is("Lean") ? "circle/lean" : "particles/glow";
     }
 
     @Override

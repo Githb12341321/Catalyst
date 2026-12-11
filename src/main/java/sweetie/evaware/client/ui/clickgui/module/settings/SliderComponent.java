@@ -6,7 +6,6 @@ import net.minecraft.util.math.MathHelper;
 import sweetie.evaware.api.module.setting.SliderSetting;
 import sweetie.evaware.api.utils.animation.AnimationUtil;
 import sweetie.evaware.api.utils.animation.Easing;
-import sweetie.evaware.api.utils.color.ColorUtil;
 import sweetie.evaware.api.utils.color.UIColors;
 import sweetie.evaware.api.utils.math.MathUtil;
 import sweetie.evaware.api.utils.math.MouseUtil;
@@ -114,12 +113,8 @@ public class SliderComponent extends SettingComponent {
         RenderUtil.RECT.draw(ms, trackX, trackY, trackW, trackH, trackH * 0.5f,
                 new Color(40, 42, 54, (int) (fullAlpha * 0.92f)));
 
-        Color fillStart = csStyle
-                ? UIColors.primary(fullAlpha)
-                : ColorUtil.setAlpha(ColorUtil.lerp(new Color(224, 228, 240), UIColors.primary(), 0.35f), fullAlpha);
-        Color fillEnd = csStyle
-                ? UIColors.secondary(fullAlpha)
-                : ColorUtil.setAlpha(ColorUtil.lerp(new Color(245, 247, 255), UIColors.secondary(), 0.25f), fullAlpha);
+        Color fillStart = UIColors.primary(fullAlpha);
+        Color fillEnd = UIColors.secondary(fullAlpha);
         if (currentWidth > 0.5f) {
             RenderUtil.GRADIENT_RECT.draw(ms, trackX, trackY, currentWidth, trackH, trackH * 0.5f,
                     fillStart, fillEnd, fillStart, fillEnd);
@@ -128,6 +123,8 @@ public class SliderComponent extends SettingComponent {
         float knobD = (csStyle ? scaled(5.2f) : scaled(4.6f)) + scaled(0.6f) * (float) dragAnimation.getValue();
         float knobX = MathHelper.clamp(trackX + currentWidth - knobD * 0.5f, trackX, trackX + trackW - knobD);
         float knobY = trackY + (trackH - knobD) * 0.5f;
+        RenderUtil.RECT.draw(ms, knobX - scaled(1f), knobY - scaled(1f), knobD + scaled(2f), knobD + scaled(2f),
+                (knobD + scaled(2f)) * 0.5f, UIColors.primary((int) (fullAlpha * 0.20f)));
         RenderUtil.RECT.draw(ms, knobX, knobY, knobD, knobD, knobD * 0.5f,
                 new Color(252, 253, 255, fullAlpha));
     }

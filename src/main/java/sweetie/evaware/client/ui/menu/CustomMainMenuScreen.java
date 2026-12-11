@@ -228,7 +228,8 @@ public class CustomMainMenuScreen extends Screen implements QuickImports {
                 0f, 0f, 1f, 1f,
                 FileUtil.getImage("interface/logo")
         );
-        Fonts.PS_BOLD.drawText(matrices, brand, brandStartX + iconSize + brandGap, titleY, titleSize, ColorUtil.setAlpha(Color.WHITE, alpha));
+        Fonts.PS_BOLD.drawGradientText(matrices, brand, brandStartX + iconSize + brandGap, titleY, titleSize,
+                ColorUtil.setAlpha(Color.WHITE, alpha), UIColors.primary(alpha), titleSize * 1.6f, 0f);
 
         String subtitle = "Minecraft 1.21.11  /  v" + ClientInfo.VERSION;
         Fonts.SF_REGULAR.drawCenteredText(matrices, subtitle, titleX, titleY + titleSize + 3.5f, subSize, UIColors.inactiveTextColor(alpha));

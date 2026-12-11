@@ -246,8 +246,9 @@ public class AltManagerScreen extends Screen implements QuickImports {
                         : UIColors.primary((int) (95 * hVal * openAnim));
 
                 float rx = listX + innerPad;
+                Color rowBottom = ColorUtil.lerp(rowFill, new Color(8, 9, 13, rowFill.getAlpha()), 0.22);
                 RenderUtil.RECT.draw(matrices, rx - 0.6f, curY - 0.6f, rowW + 1.2f, rowH + 1.2f, 6.6f, rowBorder);
-                RenderUtil.RECT.draw(matrices, rx, curY, rowW, rowH, 6f, rowFill);
+                RenderUtil.GRADIENT_RECT.draw(matrices, rx, curY, rowW, rowH, 6f, rowFill, rowFill, rowBottom, rowBottom);
 
                 float headSize = 20f;
                 float hx = rx + 6f;

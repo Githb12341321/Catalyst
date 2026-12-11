@@ -20,6 +20,7 @@ import sweetie.evaware.api.module.Module;
 import sweetie.evaware.api.module.ModuleRegister;
 import sweetie.evaware.api.module.setting.BooleanSetting;
 import sweetie.evaware.api.module.setting.ModeSetting;
+import sweetie.evaware.api.module.setting.SliderSetting;
 import sweetie.evaware.api.utils.other.NetworkUtil;
 import sweetie.evaware.api.utils.other.SlownessManager;
 import sweetie.evaware.api.utils.player.InventoryUtil;
@@ -32,9 +33,16 @@ import sweetie.evaware.client.features.modules.player.ElytraSwapModule;
 public class AirStuckModule extends Module {
     @Getter private static final AirStuckModule instance = new AirStuckModule();
 
-    public final ModeSetting mode = new ModeSetting("Mode").value("BravoHvH").values("BravoHvH", "Packet");
+    public final ModeSetting mode = new ModeSetting("Mode").value("BravoHvH").values("BravoHvH", "Grim", "Packet");
     public final BooleanSetting airCrits = new BooleanSetting("Air crits").value(true);
     private final BooleanSetting allowRotate = new BooleanSetting("Allow rotate").value(true)
+            .setVisible(() -> mode.is("BravoHvH"));
+    private final BooleanSetting alwaysHover = new BooleanSetting("Always hover").value(true)
+            .setVisible(() -> mode.is("BravoHvH"));
+    private final BooleanSetting alwaysCrits = new BooleanSetting("Always crits").value(true)
+            .setVisible(() -> mode.is("BravoHvH"));
+    private final SliderSetting bravoReach = new SliderSetting("Attack range").value(3.0f)
+            .range(3.0f, 6.0f).step(0.1f)
             .setVisible(() -> mode.is("BravoHvH"));
     private final BooleanSetting swapChestplate = new BooleanSetting("Swap chestplate").value(false);
     private final ModeSetting swapMode = new ModeSetting("Swap mode").value("Elytra -> Chest").values("Elytra -> Chest", "Always")
@@ -46,6 +54,11 @@ public class AirStuckModule extends Module {
     @Getter private double anchorY;
     @Getter private double anchorZ;
     @Getter private boolean locked;
+    // Grim BadPacketsE allows 19 flying packets without a position; BadPacketsV
+    // skips its "too short move" check on the 19th. One legal movement tick at
+    // that boundary resets both without ever sending a frozen anchor position.
+    private static final int GRIM_POSITION_INTERVAL = 19;
+
     private Vec3d savedVelocity = Vec3d.ZERO;
     private double savedFallDistance;
     private int waitTicks;
@@ -53,19 +66,45 @@ public class AirStuckModule extends Module {
     private boolean swappedOnLock = false;
     private boolean swappedFromElytra = false;
 
+    private int grimNoPositionTicks;
+    private boolean grimPulse;
+    private boolean grimPulseSent;
+    private boolean grimLastLookValid;
+    private float grimLastYaw;
+    private float grimLastPitch;
+
     public AirStuckModule() {
-        addSettings(mode, airCrits, allowRotate, swapChestplate, swapMode, autoGlide);
+        addSettings(mode, airCrits, allowRotate, alwaysHover, alwaysCrits, bravoReach,
+                swapChestplate, swapMode, autoGlide);
+    }
+
+    public boolean isBravoHvHActive() {
+        return isEnabled() && mode.is("BravoHvH");
+    }
+
+    public float getBravoAttackRange() {
+        return bravoReach.getValue();
     }
 
     public boolean canAirCrit() {
-        return isEnabled() && locked && airCrits.getValue()
-                && mc.player != null && !mc.player.isOnGround()
-                && savedFallDistance > 0.0
-                && !CriticalsModule.isCritBlocked();
+        if (!isEnabled() || !locked || mc.player == null || !airCrits.getValue()
+                || CriticalsModule.isCritBlocked()) {
+            return false;
+        }
+        if (mode.is("BravoHvH") && alwaysCrits.getValue()) {
+            return true;
+        }
+        return !mc.player.isOnGround() && savedFallDistance > 0.0;
     }
 
     public boolean shouldStopSprint() {
-        return isEnabled() && locked && airCrits.getValue() && mc.player != null && !mc.player.isOnGround();
+        if (!isEnabled() || !locked || mc.player == null || !airCrits.getValue()) {
+            return false;
+        }
+        if (mode.is("BravoHvH") && alwaysCrits.getValue()) {
+            return true;
+        }
+        return !mc.player.isOnGround();
     }
 
     @Override
@@ -84,6 +123,15 @@ public class AirStuckModule extends Module {
     @Override
     public void onDisable() {
         if (locked && mc.player != null) {
+            if (mode.is("Grim") && grimPulse && grimPulseSent) {
+                // Disabled during the reminder tick after the real position was sent:
+                // the server is already at the pulse position, so do not rewind.
+                anchorX = mc.player.getX();
+                anchorY = mc.player.getY();
+                anchorZ = mc.player.getZ();
+                savedVelocity = mc.player.getVelocity();
+                savedFallDistance = mc.player.fallDistance;
+            }
             // Restore exact pre-freeze velocity and position so Grim's PredictionEngine resumes 1:1 with zero Simulation setback.
             mc.player.setPosition(anchorX, anchorY, anchorZ);
             mc.player.setVelocity(savedVelocity);
@@ -91,6 +139,10 @@ public class AirStuckModule extends Module {
         }
         locked = false;
         waitTicks = 0;
+        grimNoPositionTicks = 0;
+        grimPulse = false;
+        grimPulseSent = false;
+        grimLastLookValid = false;
 
         if (swappedOnLock && swapChestplate.getValue() && mc.player != null) {
             boolean wasElytra = swappedFromElytra;
@@ -122,6 +174,7 @@ public class AirStuckModule extends Module {
 
     private boolean shouldLockNow() {
         if (mc.player == null) return false;
+        if (mode.is("BravoHvH") && alwaysHover.getValue()) return true;
         if (!airCrits.getValue() || mc.player.isOnGround()) return true;
         // If toggled mid-jump while still ascending, wait until natural fallDistance > 0 so server registers crits without illegal Y packets.
         return (mc.player.fallDistance > 0.0 && mc.player.getVelocity().y < 0.0) || waitTicks >= 12;
@@ -134,6 +187,11 @@ public class AirStuckModule extends Module {
         anchorZ = mc.player.getZ();
         savedVelocity = mc.player.getVelocity();
         savedFallDistance = mc.player.fallDistance;
+        // The lock tick itself emits one flying packet from the motion hook.
+        grimNoPositionTicks = 1;
+        grimPulse = false;
+        grimPulseSent = false;
+        grimLastLookValid = false;
         locked = true;
 
         mc.player.setVelocity(0.0, 0.0, 0.0);
@@ -168,10 +226,64 @@ public class AirStuckModule extends Module {
         }
     }
 
+    /**
+     * BravoHvH crit seed. In air one micro-fall is enough; on the ground a tiny
+     * up/down pair gives the server a legal falling tick before the attack lands.
+     */
+    private void sendBravoCritPacket() {
+        if (mc.player == null) return;
+        Rotation rot = RotationManager.getInstance().getRotation();
+        float yaw = rot.getYaw();
+        float pitch = Math.max(-90f, Math.min(90f, rot.getPitch()));
+
+        if (!mc.player.isOnGround()) {
+            CriticalsModule.sendMicroFall(anchorX, anchorY, anchorZ, yaw, pitch);
+        } else {
+            NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.Full(
+                    anchorX, anchorY + 0.0625, anchorZ, yaw, pitch, false, false));
+            NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.Full(
+                    anchorX, anchorY, anchorZ, yaw, pitch, false, false));
+        }
+        mc.player.fallDistance = Math.max(mc.player.fallDistance, 0.08);
+    }
+
+    /**
+     * Exactly one flying packet per frozen tick. Rotation is only resent when it
+     * actually changes, otherwise an on-ground-only packet keeps Grim's Post and
+     * BadPacketsE state machine advancing without touching position prediction.
+     */
+    private void sendGrimFrozenPacket() {
+        if (mc.player == null) return;
+
+        float yaw = mc.player.getYaw();
+        float pitch = mc.player.getPitch();
+        if (RotationManager.getInstance().getCurrentRotationPlan() != null) {
+            Rotation rot = RotationManager.getInstance().getRotation();
+            yaw = rot.getYaw();
+            pitch = rot.getPitch();
+        }
+        pitch = Math.max(-90f, Math.min(90f, pitch));
+
+        boolean lookChanged = !grimLastLookValid
+                || Float.compare(yaw, grimLastYaw) != 0
+                || Float.compare(pitch, grimLastPitch) != 0;
+
+        if (lookChanged) {
+            NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.LookAndOnGround(
+                    yaw, pitch, mc.player.isOnGround(), mc.player.horizontalCollision));
+            grimLastYaw = yaw;
+            grimLastPitch = pitch;
+            grimLastLookValid = true;
+        } else {
+            NetworkUtil.sendSilentPacket(new PlayerMoveC2SPacket.OnGroundOnly(
+                    mc.player.isOnGround(), mc.player.horizontalCollision));
+        }
+    }
+
     @Override
     public void onEvent() {
         EventListener moveEvent = MoveEvent.getInstance().subscribe(new Listener<>(event -> {
-            if (!locked) return;
+            if (!locked || grimPulse) return;
             event.set(Vec3d.ZERO);
             MoveEvent.getInstance().setCancel(true);
         }));
@@ -189,6 +301,30 @@ public class AirStuckModule extends Module {
                 return;
             }
 
+            if (mode.is("Grim")) {
+                if (grimPulse) {
+                    // The previous tick was a real movement tick. Re-anchor where it ended.
+                    anchorX = mc.player.getX();
+                    anchorY = mc.player.getY();
+                    anchorZ = mc.player.getZ();
+                    savedVelocity = mc.player.getVelocity();
+                    savedFallDistance = mc.player.fallDistance;
+                    grimPulse = false;
+                    grimPulseSent = false;
+                    grimLastLookValid = false;
+                } else if (grimNoPositionTicks >= GRIM_POSITION_INTERVAL) {
+                    // BadPacketsE needs a position every 19 flying packets. Spend one
+                    // legitimate movement tick instead of reporting a frozen anchor.
+                    grimPulse = true;
+                    grimNoPositionTicks = 0;
+                    mc.player.setVelocity(savedVelocity);
+                    if (airCrits.getValue() && !mc.player.isOnGround()) {
+                        stopSprintBothSides();
+                    }
+                    return;
+                }
+            }
+
             mc.player.setVelocity(0.0, 0.0, 0.0);
             mc.player.setPosition(anchorX, anchorY, anchorZ);
 
@@ -196,14 +332,32 @@ public class AirStuckModule extends Module {
                 mc.player.fallDistance = Math.max(savedFallDistance, 0.08);
                 stopSprintBothSides();
             }
+
+            if (mode.is("Grim")) {
+                grimNoPositionTicks++;
+            }
         }));
 
         EventListener motionEvent = MotionEvent.getInstance().subscribe(new Listener<>(event -> {
             if (mc.player == null || !locked) return;
+
+            if (grimPulse) {
+                // Force a genuine position packet for the reminder tick. 0.001 is above
+                // vanilla's 0.0002 report threshold and far below Grim's 0.03 tolerance.
+                mc.player.setPosition(mc.player.getX(), mc.player.getY() + 0.001, mc.player.getZ());
+                return;
+            }
+
             mc.player.setVelocity(0.0, 0.0, 0.0);
             mc.player.setPosition(anchorX, anchorY, anchorZ);
-            // Skip vanilla sendMovementPackets so lastSprinting, lastYaw/Pitch, and ticksSinceLastPosition stay synced until unfreeze.
+
+            // Grim only runs its prediction engine when a position arrives. Take over the
+            // packet stream and emit one look/on-ground packet per tick, so Post stays
+            // cleared and BadPacketsE sees the reminder pulse below. Legacy modes cancel.
             MotionEvent.getInstance().setCancel(true);
+            if (mode.is("Grim")) {
+                sendGrimFrozenPacket();
+            }
         }));
 
         EventListener packetEvent = PacketEvent.getInstance().subscribe(new Listener<>(0, event -> {
@@ -221,7 +375,15 @@ public class AirStuckModule extends Module {
 
             if (!event.isSend()) return;
 
-            if (event.packet() instanceof PlayerMoveC2SPacket) {
+            if (event.packet() instanceof PlayerMoveC2SPacket move) {
+                if (mode.is("Grim") && grimPulse) {
+                    // Reminder tick: the task here is to deliver one real position.
+                    if (move.changesPosition()) {
+                        grimPulseSent = true;
+                    }
+                    return;
+                }
+
                 PacketEvent.getInstance().setCancel(true);
                 return;
             }
@@ -235,9 +397,17 @@ public class AirStuckModule extends Module {
             if (mode.is("BravoHvH")
                     && event.packet() instanceof PlayerInteractEntityC2SPacket interactPacket
                     && CriticalsModule.isAttackPacket(interactPacket)) {
-                if (airCrits.getValue() && !mc.player.isOnGround()) {
+                boolean forceCrit = airCrits.getValue()
+                        && (alwaysCrits.getValue() || !mc.player.isOnGround());
+                if (forceCrit) {
                     stopSprintBothSides();
                     mc.player.fallDistance = Math.max(savedFallDistance, 0.08);
+
+                    boolean criticalsWillSend = CriticalsModule.getInstance().isEnabled()
+                            && CriticalsModule.getInstance().canCritHit();
+                    if (alwaysCrits.getValue() && !criticalsWillSend) {
+                        sendBravoCritPacket();
+                    }
                 }
                 if (allowRotate.getValue()) {
                     Rotation rot = RotationManager.getInstance().getRotation();

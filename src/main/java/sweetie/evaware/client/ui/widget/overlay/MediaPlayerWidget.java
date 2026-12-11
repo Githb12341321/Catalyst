@@ -12,6 +12,7 @@ import sweetie.evaware.api.utils.media.MediaService;
 import sweetie.evaware.api.utils.render.RenderUtil;
 import sweetie.evaware.api.utils.render.fonts.Fonts;
 import sweetie.evaware.api.utils.render.fonts.Icons;
+import sweetie.evaware.api.utils.render.pipeline.EvaTextures;
 import sweetie.evaware.client.features.modules.render.MediaPlayerModule;
 import sweetie.evaware.client.ui.widget.Widget;
 
@@ -88,7 +89,8 @@ public class MediaPlayerWidget extends Widget {
         if (coverView != null) {
             float[] uv = computeCenterCropUv(media.getCoverAspect(), previewW / previewH);
             RenderUtil.TEXTURE_RECT.draw(matrixStack, previewX, previewY, previewW, previewH, previewR,
-                    ColorUtil.setAlpha(Color.WHITE, alpha), uv[0], uv[1], uv[2], uv[3], coverView);
+                    ColorUtil.setAlpha(Color.WHITE, alpha), uv[0], uv[1], uv[2], uv[3], coverView,
+                    EvaTextures.samplerNoMipmap());
 
             // Bottom scrim so the duration chip and progress bar stay legible.
             Color clear = new Color(0, 0, 0, 0);
@@ -210,7 +212,8 @@ public class MediaPlayerWidget extends Widget {
         if (coverView != null) {
             float[] uv = computeCenterCropUv(media.getCoverAspect(), 1f);
             RenderUtil.TEXTURE_RECT.draw(matrixStack, coverX, coverY, coverSize, coverSize, coverR,
-                    ColorUtil.setAlpha(Color.WHITE, alpha), uv[0], uv[1], uv[2], uv[3], coverView);
+                    ColorUtil.setAlpha(Color.WHITE, alpha), uv[0], uv[1], uv[2], uv[3], coverView,
+                    EvaTextures.samplerNoMipmap());
         } else {
             Color top = ColorUtil.setAlpha(new Color(24, 27, 38), alpha);
             Color bottom = ColorUtil.setAlpha(new Color(12, 13, 19), alpha);

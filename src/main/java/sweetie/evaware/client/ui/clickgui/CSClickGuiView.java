@@ -127,14 +127,26 @@ public class CSClickGuiView implements QuickImports {
         RenderUtil.OTHER.scaleStart(ms, winX + winW * 0.5f, winY + winH * 0.5f, popScale);
 
         float round = 8.0f * s;
-        Color outerBorder = ColorUtil.lerp(new Color(50, 54, 74), UIColors.primary(), 0.24f);
-        RenderUtil.RECT.draw(ms, winX - 1.5f, winY - 0.8f, winW + 3.0f, winH + 3.0f, round + 1.2f,
-                new Color(3, 4, 9, (int) (fullAlpha * 0.50f)));
-        RenderUtil.RECT.draw(ms, winX - 0.7f, winY - 0.7f, winW + 1.4f, winH + 1.4f, round + 0.5f,
-                ColorUtil.setAlpha(outerBorder, (int) (fullAlpha * 0.82f)));
-        RenderUtil.BLUR_RECT.draw(ms, winX, winY, winW, winH, round, UIColors.blur(fullAlpha));
+        Color outerBorder = ColorUtil.lerp(new Color(58, 63, 84), UIColors.primary(), 0.26f);
+        RenderUtil.RECT.draw(ms, winX - 1.6f, winY + 1.6f, winW + 3.2f, winH + 3.2f, round + 1.8f,
+                new Color(0, 0, 0, (int) (fullAlpha * 0.28f)));
         RenderUtil.RECT.draw(ms, winX, winY, winW, winH, round,
-                new Color(12, 13, 20, (int) (fullAlpha * 0.92f)));
+                ColorUtil.setAlpha(outerBorder, (int) (fullAlpha * 0.64f)));
+        RenderUtil.BLUR_RECT.draw(ms, winX + 0.9f, winY + 0.9f, winW - 1.8f, winH - 1.8f,
+                Math.max(0f, round - 0.7f), UIColors.blur(fullAlpha));
+
+        Color shellTop = ColorUtil.setAlpha(ColorUtil.lerp(new Color(21, 23, 33), UIColors.primary(), 0.10f),
+                (int) (fullAlpha * 0.94f));
+        Color shellBottom = ColorUtil.setAlpha(new Color(9, 10, 15), (int) (fullAlpha * 0.95f));
+        RenderUtil.GRADIENT_RECT.draw(ms, winX + 0.9f, winY + 0.9f, winW - 1.8f, winH - 1.8f,
+                Math.max(0f, round - 0.7f), shellTop, shellTop, shellBottom, shellBottom);
+
+        float capInset = Math.min(round * 0.85f, winW * 0.18f);
+        if (winW > capInset * 2f + 2f) {
+            RenderUtil.GRADIENT_RECT.draw(ms, winX + capInset, winY, winW - capInset * 2f, 1.1f * s, 0.55f * s,
+                    UIColors.primary(fullAlpha), UIColors.secondary(fullAlpha),
+                    UIColors.primary(fullAlpha), UIColors.secondary(fullAlpha));
+        }
 
         sidebarW = Math.min(104f * s, winW * 0.23f);
 

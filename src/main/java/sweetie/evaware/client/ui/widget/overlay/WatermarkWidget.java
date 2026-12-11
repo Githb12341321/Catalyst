@@ -91,7 +91,7 @@ public class WatermarkWidget extends Widget {
                 : pad + iconSize + gap + brandW + gap + sepW + gap + statsW + pad * 1.2f;
         float round = height * 0.48f;
 
-        drawGlassCard(matrixStack, x, y, width, height, round, 255, false);
+        drawHudCard(matrixStack, x, y, width, height, round, 255, false);
 
         float iconX = x + pad;
         float iconY = y + (height - iconSize) / 2f;

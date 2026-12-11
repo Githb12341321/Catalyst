@@ -52,6 +52,10 @@ public class TextureRectRender implements QuickImports {
         draw(matrixStack, x, y, width, height, new Vector4f(radius, radius, radius, radius), color, u, v, texWidth, texHeight, texture);
     }
 
+    public void draw(MatrixStack matrixStack, float x, float y, float width, float height, float radius, Color color, float u, float v, float texWidth, float texHeight, GpuTextureView texture, GpuSampler sampler) {
+        draw(matrixStack, x, y, width, height, new Vector4f(radius, radius, radius, radius), color, u, v, texWidth, texHeight, texture, sampler, false);
+    }
+
     public void draw(MatrixStack matrixStack, float x, float y, float width, float height, float radius, Color color, float u, float v, float texWidth, float texHeight, Identifier texture) {
         draw(matrixStack, x, y, width, height, new Vector4f(radius, radius, radius, radius), color, u, v, texWidth, texHeight, EvaTextures.view(texture));
     }

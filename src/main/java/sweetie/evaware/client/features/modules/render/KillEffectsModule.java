@@ -39,7 +39,7 @@ public class KillEffectsModule extends Module {
 
     private static final Identifier STAR_TEX = FileUtil.getImage("particles/star");
     private static final Identifier GLOW_TEX = FileUtil.getImage("particles/glow");
-    private static final Identifier RING_TEX = FileUtil.getImage("circle/glow_fat");
+    private static final Identifier RING_TEX = GLOW_TEX;
 
     private final BooleanSetting onCritBurst = new BooleanSetting("Crit burst").value(true);
     private final SliderSetting burstCount = new SliderSetting("Particles").value(24f).range(8f, 48f).step(2f);

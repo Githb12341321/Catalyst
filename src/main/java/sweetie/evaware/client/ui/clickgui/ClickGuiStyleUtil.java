@@ -59,13 +59,34 @@ public final class ClickGuiStyleUtil {
             int alpha,
             float borderAlphaMul
     ) {
-        RenderUtil.RECT.draw(ms, x - 1.4f, y - 0.8f, w + 2.8f, h + 2.8f, round + 1.2f,
-                new Color(3, 4, 8, (int) (alpha * 0.48f)));
-        RenderUtil.RECT.draw(ms, x - 0.7f, y - 0.7f, w + 1.4f, h + 1.4f, round + 0.5f,
-                new Color(235, 240, 255, (int) (alpha * borderAlphaMul)));
-        RenderUtil.BLUR_RECT.draw(ms, x, y, w, h, round, UIColors.blur(alpha));
-        RenderUtil.RECT.draw(ms, x, y, w, h, round,
-                new Color(12, 13, 18, (int) (alpha * 0.88f)));
+        float stroke = Math.max(0.7f, 0.9f);
+
+        // Soft shadow keeps panels floating instead of pasted on the world.
+        RenderUtil.RECT.draw(ms, x - 1.4f, y + 1.4f, w + 2.8f, h + 2.8f, round + 1.6f,
+                new Color(0, 0, 0, (int) (alpha * 0.28f)));
+
+        Color border = ColorUtil.setAlpha(
+                ColorUtil.lerp(new Color(58, 63, 84), UIColors.primary(), 0.26f),
+                (int) (alpha * Math.max(0.62f, borderAlphaMul * 2.2f)));
+        RenderUtil.RECT.draw(ms, x, y, w, h, round, border);
+
+        RenderUtil.BLUR_RECT.draw(ms, x + stroke, y + stroke, Math.max(1f, w - stroke * 2f),
+                Math.max(1f, h - stroke * 2f), Math.max(0f, round - stroke * 0.7f), UIColors.blur(alpha));
+
+        Color top = ColorUtil.setAlpha(ColorUtil.lerp(new Color(21, 23, 33), UIColors.primary(), 0.10f),
+                (int) (alpha * 0.92f));
+        Color bottom = ColorUtil.setAlpha(new Color(9, 10, 15), (int) (alpha * 0.94f));
+        RenderUtil.GRADIENT_RECT.draw(ms, x + stroke, y + stroke, Math.max(1f, w - stroke * 2f),
+                Math.max(1f, h - stroke * 2f), Math.max(0f, round - stroke * 0.7f),
+                top, top, bottom, bottom);
+
+        // Signature aurora cap, same language as the HUD cards.
+        float capInset = Math.min(round * 0.85f, w * 0.18f);
+        if (w > capInset * 2f + 2f) {
+            RenderUtil.GRADIENT_RECT.draw(ms, x + capInset, y, w - capInset * 2f, 1.05f, 0.5f,
+                    UIColors.primary(alpha), UIColors.secondary(alpha),
+                    UIColors.primary(alpha), UIColors.secondary(alpha));
+        }
     }
 
     public static void drawBorderedBox(
@@ -90,6 +111,16 @@ public final class ClickGuiStyleUtil {
                             innerR, new Color(12, 13, 18, backAlpha));
                 }
                 RenderUtil.RECT.draw(ms, x + inset, y + inset, w - inset * 2f, h - inset * 2f, innerR, fill);
+
+                // One-pixel glass highlight along the top edge.
+                if (w > inset * 2f + 3f && h > inset * 2f + 3f && fill.getAlpha() > 20) {
+                    float hlH = Math.min(h * 0.42f, Math.max(1.2f, h * 0.12f));
+                    float hlR = Math.min(innerR, hlH * 0.5f);
+                    Color hlTop = new Color(255, 255, 255, Math.max(3, (int) (fill.getAlpha() * 0.055f)));
+                    Color hlBottom = new Color(255, 255, 255, 0);
+                    RenderUtil.GRADIENT_RECT.draw(ms, x + inset, y + inset, w - inset * 2f, hlH, hlR,
+                            hlTop, hlTop, hlBottom, hlBottom);
+                }
             }
         } else {
             RenderUtil.RECT.draw(ms, x, y, w, h, round, fill);

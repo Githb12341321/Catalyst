@@ -18,6 +18,14 @@ public class EvaTextures {
         return RenderSystem.getSamplerCache().get(FilterMode.LINEAR, true);
     }
 
+    /**
+     * Linear sampling without mipmaps. Required for single-level dynamic textures
+     * (album covers, downloaded art) which do not have a mip chain to sample.
+     */
+    public GpuSampler samplerNoMipmap() {
+        return RenderSystem.getSamplerCache().get(FilterMode.LINEAR, false);
+    }
+
     public GpuSampler nearest() {
         return RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
     }

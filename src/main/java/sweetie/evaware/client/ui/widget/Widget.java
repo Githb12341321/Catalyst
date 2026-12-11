@@ -110,6 +110,10 @@ public abstract class Widget implements QuickImports, IRenderer {
      * Soft drop shadow, tinted vertical gradient, hairline border and a gradient cap.
      */
     protected void drawHudCard(MatrixStack matrixStack, float x, float y, float width, float height, float radius, int alpha) {
+        drawHudCard(matrixStack, x, y, width, height, radius, alpha, true);
+    }
+
+    protected void drawHudCard(MatrixStack matrixStack, float x, float y, float width, float height, float radius, int alpha, boolean showCap) {
         if (alpha <= 2 || width <= 1.5f || height <= 1.5f) return;
 
         float r = Math.min(radius, height * 0.5f);
@@ -132,12 +136,14 @@ public abstract class Widget implements QuickImports, IRenderer {
         }
 
         // Gradient cap: the signature of the new HUD language.
-        float capH = Math.max(0.9f, scaled(1.05f));
-        float capInset = Math.min(r * 0.85f, width * 0.18f);
-        if (width > capInset * 2f + 2f) {
-            RenderUtil.GRADIENT_RECT.draw(matrixStack, x + capInset, y, width - capInset * 2f, capH,
-                    capH * 0.5f, UIColors.primary(alpha), UIColors.secondary(alpha),
-                    UIColors.primary(alpha), UIColors.secondary(alpha));
+        if (showCap) {
+            float capH = Math.max(0.9f, scaled(1.05f));
+            float capInset = Math.min(r * 0.85f, width * 0.18f);
+            if (width > capInset * 2f + 2f) {
+                RenderUtil.GRADIENT_RECT.draw(matrixStack, x + capInset, y, width - capInset * 2f, capH,
+                        capH * 0.5f, UIColors.primary(alpha), UIColors.secondary(alpha),
+                        UIColors.primary(alpha), UIColors.secondary(alpha));
+            }
         }
     }
 

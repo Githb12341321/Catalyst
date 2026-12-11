@@ -78,13 +78,32 @@ java {
 	withSourcesJar()
 }
 
+def bundleAi = (project.findProperty("bundle_ai") ?: "false").toString().toBoolean()
+
 jar {
 	inputs.property "archivesName", project.base.archivesName
+	inputs.property "bundleAi", bundleAi
 
 	from {
 		configurations.bundled.collect { it.isDirectory() ? it : zipTree(it) }
 	}
 	duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+
+	// Offline is a Windows-only client (loader, PowerShell media bridge). Strip
+	// catboost/junixsocket natives for macOS/Linux, which were the bulk of the jar.
+	exclude '**/*.so'
+	exclude '**/*.dylib'
+	exclude '**/*.a'
+	exclude 'darwin-universal2/**'
+	exclude 'linux-x86_64/**'
+	exclude 'linux-aarch64/**'
+
+	// Neuro aim mode (CatBoost native + models) is optional. Default builds stay
+	// light; use -Pbundle_ai=true if the AI predictor is needed.
+	if (!bundleAi) {
+		exclude 'win32-x86_64/**'
+		exclude 'assets/catalyst/models/**'
+	}
 
 	from("LICENSE") {
 		rename { "${it}_${inputs.properties.archivesName}" }

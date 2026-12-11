@@ -148,15 +148,6 @@ public final class MediaService {
     }
 
     public GpuTextureView getCoverTextureView() {
-        byte[] png = pendingCoverPng;
-        if (png != null) {
-            pendingCoverPng = null;
-            String pngKey = pendingCoverKey;
-            // A late cover from the previous track must never replace the current one.
-            if (pngKey.isEmpty() || pngKey.equals(lastCoverKey)) {
-                uploadCoverOnRenderThread(png);
-            }
-        }
         if (!coverReady || coverTexture == null) return null;
         try {
             return EvaTextures.view(COVER_ID);
@@ -164,6 +155,27 @@ public final class MediaService {
             coverReady = false;
             return null;
         }
+    }
+
+    /**
+     * Uploads happen on the client thread outside the GUI render pass. Creating and
+     * writing a GPU texture mid-frame is not guaranteed to be sampled by the draw
+     * commands submitted in that same frame, which is why the cover previously never
+     * appeared even after a successful decode.
+     */
+    private void queueCoverUpload(byte[] png, String key) {
+        if (png == null || png.length == 0) return;
+        pendingCoverKey = key;
+        pendingCoverPng = png;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.execute(() -> {
+            byte[] queued = pendingCoverPng;
+            if (queued == null) return;
+            String queuedKey = pendingCoverKey;
+            pendingCoverPng = null;
+            if (!queuedKey.isEmpty() && !queuedKey.equals(lastCoverKey)) return;
+            uploadCoverOnRenderThread(queued);
+        });
     }
 
     public float getCoverAspect() {
@@ -193,7 +205,9 @@ public final class MediaService {
             coverWidth = width;
             coverHeight = height;
             coverReady = true;
-        } catch (Throwable ignored) {
+            System.out.println("[Offline/Media] cover uploaded " + width + "x" + height);
+        } catch (Throwable error) {
+            System.err.println("[Offline/Media] cover upload failed: " + error);
             if (img != null) {
                 try {
                     img.close();
@@ -602,8 +616,7 @@ public final class MediaService {
                 byte[] png = fetchFallbackArtwork(rawArtist, rawTitle);
                 if (png == null) continue;
                 if (!key.equals(lastCoverKey)) return;
-                pendingCoverKey = key;
-                pendingCoverPng = png;
+                queueCoverUpload(png, key);
                 return;
             }
         });
@@ -686,6 +699,7 @@ public final class MediaService {
 
     private byte[] downloadImage(String url) {
         try {
+            url = url.replace("\\/", "/");
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .header("User-Agent", "Catalyst/1.21.11")
                     .timeout(Duration.ofSeconds(6))
@@ -704,8 +718,7 @@ public final class MediaService {
                 byte[] raw = Base64.getDecoder().decode(coverB64);
                 byte[] png = ensurePng(raw);
                 if (png != null) {
-                    pendingCoverKey = key;
-                    pendingCoverPng = png;
+                    queueCoverUpload(png, key);
                 }
             } catch (Throwable ignored) {
                 coverReady = false;
@@ -720,8 +733,19 @@ public final class MediaService {
         try {
             BufferedImage img = ImageIO.read(new ByteArrayInputStream(raw));
             if (img == null) return null;
+
+            // Normalise every source into RGBA so NativeImage.read never depends on
+            // whether the source was 3-byte BGR, indexed or already ARGB.
+            BufferedImage rgba = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g = rgba.createGraphics();
+            try {
+                g.drawImage(img, 0, 0, null);
+            } finally {
+                g.dispose();
+            }
+
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ImageIO.write(img, "png", baos);
+            ImageIO.write(rgba, "png", baos);
             return baos.toByteArray();
         } catch (Throwable e) {
             return null;
