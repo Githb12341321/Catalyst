@@ -106,21 +106,30 @@ public class WidgetScaleMenu implements QuickImports {
             applySliderAt(mouseX);
         }
 
-        float pad = s(6f);
-        float round = s(3.5f);
-        float stroke = Math.max(0.75f, s(0.75f));
+        float pad = s(7f);
+        float round = s(6f);
+        float stroke = Math.max(0.75f, s(0.72f));
 
-        Color border = ColorUtil.setAlpha(new Color(42, 46, 60), alpha);
-        Color surface = ColorUtil.setAlpha(new Color(12, 13, 18), Math.min(246, (int) (alpha * 0.96f)));
+        RenderUtil.RECT.draw(ms, menuX - s(1.1f), menuY + s(1.5f), menuW + s(2.2f), menuH + s(2.2f),
+                round + s(1.7f), new Color(0, 0, 0, (int) (alpha * 0.24f)));
+        Color border = ColorUtil.setAlpha(ColorUtil.lerp(new Color(58, 63, 84), UIColors.primary(), 0.26f),
+                (int) (alpha * 0.62f));
+        Color surfaceTop = ColorUtil.setAlpha(ColorUtil.lerp(new Color(21, 23, 33), UIColors.primary(), 0.10f),
+                Math.min(246, (int) (alpha * 0.94f)));
+        Color surfaceBottom = ColorUtil.setAlpha(new Color(9, 10, 15), Math.min(248, (int) (alpha * 0.96f)));
         RenderUtil.RECT.draw(ms, menuX, menuY, menuW, menuH, round, border);
-        RenderUtil.RECT.draw(ms, menuX + stroke, menuY + stroke, menuW - stroke * 2f, menuH - stroke * 2f, Math.max(0f, round - stroke * 0.7f), surface);
+        RenderUtil.GRADIENT_RECT.draw(ms, menuX + stroke, menuY + stroke, menuW - stroke * 2f, menuH - stroke * 2f,
+                Math.max(0f, round - stroke * 0.7f), surfaceTop, surfaceTop, surfaceBottom, surfaceBottom);
 
-        // Header
+        // Header: gradient tick, title, reset chip.
         float titleSize = s(7.2f);
         float headerY = menuY + pad;
-        float barW = s(1.6f);
-        RenderUtil.RECT.draw(ms, menuX + pad, headerY + s(0.5f), barW, Math.max(2f, titleSize - s(1f)), 0f, UIColors.primary(alpha));
-        Fonts.SF_BOLD.drawText(ms, activeWidget.getName(), menuX + pad + barW + s(3.5f), headerY, titleSize, UIColors.textColor(alpha));
+        float barW = s(2.2f);
+        float barH = s(8f);
+        RenderUtil.GRADIENT_RECT.draw(ms, menuX + pad, headerY + (titleSize - barH) * 0.5f + s(1.2f),
+                barW, barH, barW * 0.5f, UIColors.primary(alpha), UIColors.secondary(alpha),
+                UIColors.primary(alpha), UIColors.secondary(alpha));
+        Fonts.SF_BOLD.drawText(ms, activeWidget.getName(), menuX + pad + barW + s(4f), headerY, titleSize, UIColors.textColor(alpha));
 
         // Reset button
         float resetTextSize = s(6.0f);
@@ -132,8 +141,11 @@ public class WidgetScaleMenu implements QuickImports {
         drawFlatButton(ms, resetX, resetY, resetW, resetH, s(2f), "Reset", resetTextSize, false, resetHov, alpha);
 
         // Divider
-        float divY = menuY + pad + s(12.5f);
-        RenderUtil.RECT.draw(ms, menuX + s(1f), divY, menuW - s(2f), Math.max(0.75f, s(0.75f)), 0f, border);
+        float divY = menuY + pad + s(13.5f);
+        Color divA = ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.34f));
+        Color divB = ColorUtil.setAlpha(Color.WHITE, (int) (alpha * 0.06f));
+        RenderUtil.GRADIENT_RECT.draw(ms, menuX + pad, divY, menuW - pad * 2f, Math.max(0.75f, s(0.72f)),
+                0f, divA, divB, divA, divB);
 
         // Scale label + value
         float currentScale = getScaleValue();
@@ -151,17 +163,20 @@ public class WidgetScaleMenu implements QuickImports {
         trackY = labelY + labelSize + s(5.5f);
         float trackR = s(1.5f);
 
-        RenderUtil.RECT.draw(ms, trackX, trackY, trackW, trackH, trackR, ColorUtil.setAlpha(new Color(26, 28, 38), alpha));
+        RenderUtil.RECT.draw(ms, trackX, trackY, trackW, trackH, trackR, ColorUtil.setAlpha(new Color(22, 24, 33), alpha));
 
         float norm = MathHelper.clamp((currentScale - getMin()) / Math.max(0.01f, getMax() - getMin()), 0f, 1f);
         float fillW = Math.max(trackH, trackW * norm);
-        RenderUtil.RECT.draw(ms, trackX, trackY, fillW, trackH, trackR, UIColors.primary(alpha));
+        RenderUtil.GRADIENT_RECT.draw(ms, trackX, trackY, fillW, trackH, trackR,
+                UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha), UIColors.secondary(alpha));
 
-        float knobW = s(3.2f);
-        float knobH = s(7.2f);
-        float knobX = MathHelper.clamp(trackX + trackW * norm - knobW * 0.5f, trackX, trackX + trackW - knobW);
-        float knobY = trackY + (trackH - knobH) * 0.5f;
-        RenderUtil.RECT.draw(ms, knobX, knobY, knobW, knobH, s(1f), ColorUtil.setAlpha(Color.WHITE, alpha));
+        float knob = s(6.2f);
+        float knobX = MathHelper.clamp(trackX + trackW * norm - knob * 0.5f, trackX - knob * 0.5f,
+                trackX + trackW - knob * 0.5f);
+        float knobY = trackY + (trackH - knob) * 0.5f;
+        RenderUtil.RECT.draw(ms, knobX - s(0.5f), knobY - s(0.5f), knob + s(1f), knob + s(1f), (knob + s(1f)) * 0.5f,
+                ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.28f)));
+        RenderUtil.RECT.draw(ms, knobX, knobY, knob, knob, knob * 0.5f, ColorUtil.setAlpha(Color.WHITE, alpha));
 
         // Quick preset / step buttons row
         float btnGap = s(2.5f);
@@ -225,17 +240,23 @@ public class WidgetScaleMenu implements QuickImports {
     private void drawFlatButton(MatrixStack ms, float x, float y, float w, float h, float r, String label, float fontSize, boolean active, boolean hovered, int alpha) {
         Color accent = UIColors.primary(alpha);
         Color borderColor = active
-                ? accent
-                : (hovered ? ColorUtil.setAlpha(new Color(68, 74, 96), alpha) : ColorUtil.setAlpha(new Color(38, 41, 54), alpha));
-        Color bgColor = active
-                ? UIColors.tintedSurface(UIColors.primary(), hovered ? 0.30f : 0.22f, Math.min(250, (int) (alpha * 0.97f)))
-                : ColorUtil.setAlpha(hovered ? new Color(30, 33, 46) : new Color(18, 20, 28), Math.min(248, (int) (alpha * 0.96f)));
+                ? ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.72f))
+                : (hovered ? ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.42f))
+                        : ColorUtil.setAlpha(Color.WHITE, (int) (alpha * 0.07f)));
+        Color topColor = active
+                ? ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * (hovered ? 0.30f : 0.22f)))
+                : ColorUtil.setAlpha(hovered ? new Color(32, 35, 48) : new Color(17, 19, 27), Math.min(248, (int) (alpha * 0.96f)));
+        Color bottomColor = active
+                ? ColorUtil.setAlpha(UIColors.secondary(), (int) (alpha * (hovered ? 0.26f : 0.18f)))
+                : topColor;
 
         RenderUtil.RECT.draw(ms, x, y, w, h, r, borderColor);
-        RenderUtil.RECT.draw(ms, x + 0.7f, y + 0.7f, w - 1.4f, h - 1.4f, Math.max(0f, r - 0.5f), new Color(12, 13, 18, alpha));
-        RenderUtil.RECT.draw(ms, x + 0.7f, y + 0.7f, w - 1.4f, h - 1.4f, Math.max(0f, r - 0.5f), bgColor);
-        Color textColor = active ? accent : (hovered ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.inactiveTextColor(alpha));
-        Fonts.SF_MEDIUM.drawCenteredText(ms, label, x + w * 0.5f, y + (h - fontSize) * 0.5f, fontSize, textColor);
+        float inset = s(0.7f);
+        RenderUtil.GRADIENT_RECT.draw(ms, x + inset, y + inset, w - inset * 2f, h - inset * 2f,
+                Math.max(0f, r - inset * 0.6f), topColor, topColor, bottomColor, bottomColor);
+        Color textColor = active ? ColorUtil.setAlpha(Color.WHITE, alpha)
+                : (hovered ? ColorUtil.setAlpha(Color.WHITE, alpha) : UIColors.inactiveTextColor(alpha));
+        Fonts.SF_SEMIBOLD.drawCenteredText(ms, label, x + w * 0.5f, y + (h - fontSize) * 0.5f, fontSize, textColor);
     }
 
     public boolean handleClick(double mouseX, double mouseY, int button) {

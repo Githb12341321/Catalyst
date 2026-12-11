@@ -105,6 +105,69 @@ public abstract class Widget implements QuickImports, IRenderer {
         RenderUtil.RECT.draw(matrixStack, x, y, width, height, radius, surface);
     }
 
+    /**
+     * Aurora-glass HUD shell used by every widget except Target info and Watermark.
+     * Soft drop shadow, tinted vertical gradient, hairline border and a gradient cap.
+     */
+    protected void drawHudCard(MatrixStack matrixStack, float x, float y, float width, float height, float radius, int alpha) {
+        if (alpha <= 2 || width <= 1.5f || height <= 1.5f) return;
+
+        float r = Math.min(radius, height * 0.5f);
+        float stroke = Math.max(0.7f, scaled(0.72f));
+
+        // Soft drop shadow keeps the card floating over the world.
+        RenderUtil.RECT.draw(matrixStack, x - scaled(1.1f), y + scaled(1.6f), width + scaled(2.2f), height + scaled(2.2f),
+                r + scaled(1.8f), new Color(0, 0, 0, (int) (alpha * 0.24f)));
+
+        Color border = ColorUtil.setAlpha(ColorUtil.lerp(new Color(58, 63, 84), UIColors.primary(), 0.24f),
+                (int) (alpha * 0.62f));
+        RenderUtil.RECT.draw(matrixStack, x, y, width, height, r, border);
+
+        if (width > stroke * 2f && height > stroke * 2f) {
+            Color top = ColorUtil.setAlpha(ColorUtil.lerp(new Color(21, 23, 33), UIColors.primary(), 0.10f),
+                    Math.min(246, (int) (alpha * 0.94f)));
+            Color bottom = ColorUtil.setAlpha(new Color(9, 10, 15), Math.min(248, (int) (alpha * 0.96f)));
+            RenderUtil.GRADIENT_RECT.draw(matrixStack, x + stroke, y + stroke, width - stroke * 2f, height - stroke * 2f,
+                    Math.max(0f, r - stroke * 0.7f), top, top, bottom, bottom);
+        }
+
+        // Gradient cap: the signature of the new HUD language.
+        float capH = Math.max(0.9f, scaled(1.05f));
+        float capInset = Math.min(r * 0.85f, width * 0.18f);
+        if (width > capInset * 2f + 2f) {
+            RenderUtil.GRADIENT_RECT.draw(matrixStack, x + capInset, y, width - capInset * 2f, capH,
+                    capH * 0.5f, UIColors.primary(alpha), UIColors.secondary(alpha),
+                    UIColors.primary(alpha), UIColors.secondary(alpha));
+        }
+    }
+
+    protected void drawHudDivider(MatrixStack matrixStack, float x, float y, float width, int alpha) {
+        if (width <= 1f || alpha <= 2) return;
+        float h = Math.max(0.7f, scaled(0.72f));
+        Color a = ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.38f));
+        Color b = ColorUtil.setAlpha(Color.WHITE, (int) (alpha * 0.07f));
+        RenderUtil.GRADIENT_RECT.draw(matrixStack, x, y, width, h, 0f, a, b, a, b);
+    }
+
+    protected void drawHudChip(MatrixStack matrixStack, float x, float y, float width, float height, float radius,
+                               String text, float fontSize, Color textColor, Color fill, Color border) {
+        if (width <= 1f || height <= 1f) return;
+        if (border != null && border.getAlpha() > 2) {
+            RenderUtil.RECT.draw(matrixStack, x, y, width, height, radius, border);
+            float inset = Math.max(0.6f, scaled(0.65f));
+            RenderUtil.RECT.draw(matrixStack, x + inset, y + inset, width - inset * 2f, height - inset * 2f,
+                    Math.max(0f, radius - inset * 0.7f), fill);
+        } else {
+            RenderUtil.RECT.draw(matrixStack, x, y, width, height, radius, fill);
+        }
+        getSemiBoldFont().drawCenteredText(matrixStack, text, x + width * 0.5f, y + (height - fontSize) * 0.5f,
+                fontSize, textColor);
+    }
+
+    protected float hudFont(float value) {
+        return scaled(value);
+    }
+
     public float scaled(float value) {
         return value * getScale();
     }

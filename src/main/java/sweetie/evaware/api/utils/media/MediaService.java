@@ -66,10 +66,12 @@ public final class MediaService {
 
     // Album cover state
     private volatile String lastCoverKey = "";
+    private volatile String pendingCoverKey = "";
     private volatile byte[] pendingCoverPng = null;
     private volatile boolean coverReady = false;
     private volatile int coverWidth = 0;
     private volatile int coverHeight = 0;
+    private volatile String coverFallbackKey = "";
     private NativeImageBackedTexture coverTexture;
 
     // Lyrics state
@@ -149,10 +151,19 @@ public final class MediaService {
         byte[] png = pendingCoverPng;
         if (png != null) {
             pendingCoverPng = null;
-            uploadCoverOnRenderThread(png);
+            String pngKey = pendingCoverKey;
+            // A late cover from the previous track must never replace the current one.
+            if (pngKey.isEmpty() || pngKey.equals(lastCoverKey)) {
+                uploadCoverOnRenderThread(png);
+            }
         }
         if (!coverReady || coverTexture == null) return null;
-        return EvaTextures.view(COVER_ID);
+        try {
+            return EvaTextures.view(COVER_ID);
+        } catch (Throwable ignored) {
+            coverReady = false;
+            return null;
+        }
     }
 
     public float getCoverAspect() {
@@ -160,18 +171,35 @@ public final class MediaService {
     }
 
     private void uploadCoverOnRenderThread(byte[] pngBytes) {
+        NativeImage img = null;
         try {
-            NativeImage img = NativeImage.read(pngBytes);
-            coverWidth = img.getWidth();
-            coverHeight = img.getHeight();
+            img = NativeImage.read(pngBytes);
+            int width = img.getWidth();
+            int height = img.getHeight();
+            if (width <= 0 || height <= 0) {
+                img.close();
+                coverReady = false;
+                return;
+            }
+
             MinecraftClient mc = MinecraftClient.getInstance();
-            if (coverTexture != null) {
+            NativeImageBackedTexture next = new NativeImageBackedTexture(() -> "catalyst_media_cover", img);
+            mc.getTextureManager().registerTexture(COVER_ID, next);
+
+            if (coverTexture != null && coverTexture != next) {
                 coverTexture.close();
             }
-            coverTexture = new NativeImageBackedTexture(() -> "catalyst_media_cover", img);
-            mc.getTextureManager().registerTexture(COVER_ID, coverTexture);
+            coverTexture = next;
+            coverWidth = width;
+            coverHeight = height;
             coverReady = true;
         } catch (Throwable ignored) {
+            if (img != null) {
+                try {
+                    img.close();
+                } catch (Throwable ignoredClose) {
+                }
+            }
             coverReady = false;
         }
     }
@@ -482,7 +510,7 @@ public final class MediaService {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    if (!line.startsWith("DATA|")) continue;
+                    if (!line.startsWith("DATA|") && !line.startsWith("COVER|")) continue;
                     handleBridgeLine(line);
                 }
             }
@@ -492,6 +520,14 @@ public final class MediaService {
     }
 
     private void handleBridgeLine(String line) {
+        if (line.startsWith("COVER|")) {
+            String coverB64 = line.substring("COVER|".length()).trim();
+            if (!coverB64.isEmpty()) {
+                decodeCoverAsync(coverB64, lastCoverKey);
+            }
+            return;
+        }
+
         String[] parts = line.split("\\|", -1);
         if (parts.length < 7) return;
         boolean has = "1".equals(parts[1]);
@@ -501,7 +537,13 @@ public final class MediaService {
             winTitle = "";
             winArtist = "";
             winAppId = "";
+            lastCoverKey = "";
+            pendingCoverKey = "";
+            pendingCoverPng = null;
+            coverFallbackKey = "";
             coverReady = false;
+            coverWidth = 0;
+            coverHeight = 0;
             currentLyricsKey = "";
             currentLyrics = List.of();
             return;
@@ -527,21 +569,142 @@ public final class MediaService {
         String key = artist + "|" + title;
         if (!key.equals(lastCoverKey)) {
             lastCoverKey = key;
+            pendingCoverKey = "";
+            pendingCoverPng = null;
             coverReady = false;
             coverWidth = 0;
             coverHeight = 0;
+            scheduleCoverFallback(key, artist, title);
         }
         if (!coverB64.isEmpty()) {
-            decodeCoverAsync(coverB64);
+            decodeCoverAsync(coverB64, key);
         }
     }
 
-    private void decodeCoverAsync(String coverB64) {
+    /**
+     * GSMTC thumbnails are optional: some apps expose none or fail to read them.
+     * Fall back to public artwork metadata so the preview still renders.
+     */
+    private void scheduleCoverFallback(String key, String rawArtist, String rawTitle) {
+        if (key.isBlank() || rawTitle.isBlank()) return;
+        if (key.equals(coverFallbackKey)) return;
+        coverFallbackKey = key;
+
+        CompletableFuture.runAsync(() -> {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                try {
+                    Thread.sleep(1400L + attempt * 2400L);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+                if (!key.equals(lastCoverKey) || coverReady || pendingCoverPng != null) return;
+                byte[] png = fetchFallbackArtwork(rawArtist, rawTitle);
+                if (png == null) continue;
+                if (!key.equals(lastCoverKey)) return;
+                pendingCoverKey = key;
+                pendingCoverPng = png;
+                return;
+            }
+        });
+    }
+
+    private byte[] fetchFallbackArtwork(String rawArtist, String rawTitle) {
+        String[] parsed = parseArtistAndTrack(rawArtist, rawTitle);
+        String artist = parsed[0];
+        String title = parsed[1];
+        String query = (artist + " " + title).trim();
+        if (query.isBlank()) query = rawTitle.trim();
+
+        String deezer = fetchArtworkUrl("https://api.deezer.com/search?limit=5&q=" + enc(query));
+        if (deezer != null) {
+            byte[] png = downloadImage(deezer);
+            if (png != null) return png;
+        }
+
+        String itunes = fetchItunesArtwork("https://itunes.apple.com/search?media=music&entity=song&limit=5&term=" + enc(query));
+        if (itunes != null) {
+            return downloadImage(itunes);
+        }
+        return null;
+    }
+
+    private String fetchArtworkUrl(String url) {
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                    .header("User-Agent", "Catalyst/1.21.11")
+                    .timeout(Duration.ofSeconds(5))
+                    .GET().build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() != 200) return null;
+            JsonObject obj = JsonParser.parseString(resp.body()).getAsJsonObject();
+            if (!obj.has("data") || !obj.get("data").isJsonArray()) return null;
+            JsonArray data = obj.getAsJsonArray("data");
+            for (JsonElement element : data) {
+                if (!element.isJsonObject()) continue;
+                JsonObject track = element.getAsJsonObject();
+                if (!track.has("album") || !track.get("album").isJsonObject()) continue;
+                JsonObject album = track.getAsJsonObject("album");
+                String artwork = null;
+                if (album.has("cover_xl") && !album.get("cover_xl").isJsonNull()) {
+                    artwork = album.get("cover_xl").getAsString();
+                } else if (album.has("cover_big") && !album.get("cover_big").isJsonNull()) {
+                    artwork = album.get("cover_big").getAsString();
+                } else if (album.has("cover_medium") && !album.get("cover_medium").isJsonNull()) {
+                    artwork = album.get("cover_medium").getAsString();
+                }
+                if (artwork != null && !artwork.isBlank()) return artwork;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private String fetchItunesArtwork(String url) {
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                    .header("User-Agent", "Catalyst/1.21.11")
+                    .timeout(Duration.ofSeconds(5))
+                    .GET().build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (resp.statusCode() != 200) return null;
+            JsonObject obj = JsonParser.parseString(resp.body()).getAsJsonObject();
+            if (!obj.has("results") || !obj.get("results").isJsonArray()) return null;
+            for (JsonElement element : obj.getAsJsonArray("results")) {
+                if (!element.isJsonObject()) continue;
+                JsonObject track = element.getAsJsonObject();
+                if (!track.has("artworkUrl100") || track.get("artworkUrl100").isJsonNull()) continue;
+                String artwork = track.get("artworkUrl100").getAsString();
+                if (artwork.isBlank()) continue;
+                return artwork.replace("100x100bb", "600x600bb")
+                        .replace("100x100", "600x600");
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private byte[] downloadImage(String url) {
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                    .header("User-Agent", "Catalyst/1.21.11")
+                    .timeout(Duration.ofSeconds(6))
+                    .GET().build();
+            HttpResponse<byte[]> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            if (resp.statusCode() != 200) return null;
+            return ensurePng(resp.body());
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private void decodeCoverAsync(String coverB64, String key) {
         CompletableFuture.runAsync(() -> {
             try {
                 byte[] raw = Base64.getDecoder().decode(coverB64);
                 byte[] png = ensurePng(raw);
                 if (png != null) {
+                    pendingCoverKey = key;
                     pendingCoverPng = png;
                 }
             } catch (Throwable ignored) {
@@ -591,6 +754,8 @@ public final class MediaService {
                 "$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]",
                 "$mgr = $asTaskGeneric.MakeGenericMethod([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]).Invoke($null, @([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync())).GetAwaiter().GetResult()",
                 "$lastThumbKey = ''",
+                "$lastThumbOkKey = ''",
+                "$lastThumbTryAt = [DateTime]::MinValue",
                 "while ($true) {",
                 "  try {",
                 "    $sessions = @($mgr.GetSessions())",
@@ -598,6 +763,8 @@ public final class MediaService {
                 "    if ($null -eq $session) { $session = $mgr.GetCurrentSession() }",
                 "    if ($null -eq $session -and $sessions.Length -gt 0) { $session = $sessions[0] }",
                 "    if ($null -eq $session) {",
+                "      $lastThumbKey = ''",
+                "      $lastThumbOkKey = ''",
                 "      [Console]::Out.WriteLine('DATA|0|0|0|0||||')",
                 "      [Console]::Out.Flush()",
                 "      Start-Sleep -Milliseconds 500",
@@ -624,26 +791,39 @@ public final class MediaService {
                 "    $tB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($title))",
                 "    $aB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($artist))",
                 "    $sB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($appId))",
-                "    $thumbKey = $artist + '|' + $title",
-                "    $thumbB64 = ''",
-                "    if ($thumbKey -ne $lastThumbKey -and $props -and $props.Thumbnail) {",
-                "      $lastThumbKey = $thumbKey",
-                "      try {",
-                "        $stream = $asTaskGeneric.MakeGenericMethod([Windows.Storage.Streams.IRandomAccessStreamWithContentType]).Invoke($null, @($props.Thumbnail.OpenReadAsync())).GetAwaiter().GetResult()",
-                "        $size = [uint32]$stream.Size",
-                "        if ($size -gt 0 -and $size -lt 4194304) {",
-                "          $reader = [Windows.Storage.Streams.DataReader]::new($stream.GetInputStreamAt(0))",
-                "          $null = $asTaskGeneric.MakeGenericMethod([uint32]).Invoke($null, @($reader.LoadAsync($size))).GetAwaiter().GetResult()",
-                "          $bytes = New-Object byte[] $size",
-                "          $reader.ReadBytes($bytes)",
-                "          $thumbB64 = [Convert]::ToBase64String($bytes)",
-                "          $reader.Dispose()",
-                "        }",
-                "        $stream.Dispose()",
-                "      } catch {}",
-                "    }",
-                "    [Console]::Out.WriteLine(\"DATA|1|$isPlaying|$posMs|$durMs|$tB64|$aB64|$sB64|$thumbB64\")",
+                "    [Console]::Out.WriteLine(\"DATA|1|$isPlaying|$posMs|$durMs|$tB64|$aB64|$sB64|\")",
                 "    [Console]::Out.Flush()",
+                "    $thumbKey = $artist + '|' + $title",
+                "    $needsThumb = $thumbKey -ne $lastThumbOkKey",
+                "    $retryDue = $thumbKey -ne $lastThumbKey -or (((Get-Date) - $lastThumbTryAt).TotalSeconds -ge 2)",
+                "    if ($needsThumb -and $retryDue) {",
+                "      $lastThumbKey = $thumbKey",
+                "      $lastThumbTryAt = Get-Date",
+                "      $thumbB64 = ''",
+                "      $stream = $null",
+                "      $reader = $null",
+                "      try {",
+                "        if ($props -and $props.Thumbnail) {",
+                "          $stream = $asTaskGeneric.MakeGenericMethod([Windows.Storage.Streams.IRandomAccessStreamWithContentType]).Invoke($null, @($props.Thumbnail.OpenReadAsync())).GetAwaiter().GetResult()",
+                "          $size = [uint32]$stream.Size",
+                "          if ($size -gt 0 -and $size -lt 4194304) {",
+                "            $reader = [Windows.Storage.Streams.DataReader]::new($stream.GetInputStreamAt(0))",
+                "            $null = $asTaskGeneric.MakeGenericMethod([uint32]).Invoke($null, @($reader.LoadAsync($size))).GetAwaiter().GetResult()",
+                "            $bytes = New-Object byte[] $size",
+                "            $reader.ReadBytes($bytes)",
+                "            $thumbB64 = [Convert]::ToBase64String($bytes)",
+                "          }",
+                "        }",
+                "      } catch {} finally {",
+                "        if ($reader) { try { $reader.Dispose() } catch {} }",
+                "        if ($stream) { try { $stream.Dispose() } catch {} }",
+                "      }",
+                "      if ($thumbB64.Length -gt 0) {",
+                "        $lastThumbOkKey = $thumbKey",
+                "        [Console]::Out.WriteLine(\"COVER|$thumbB64\")",
+                "        [Console]::Out.Flush()",
+                "      }",
+                "    }",
                 "  } catch {",
                 "    [Console]::Out.WriteLine('DATA|0|0|0|0||||')",
                 "    [Console]::Out.Flush()",

@@ -62,60 +62,109 @@ public abstract class ContainerWidget extends Widget {
 
         showAnimation.run(shouldShow() || mc.currentScreen instanceof ChatScreen ? 1.0 : 0.0, getDuration(), getEasing());
 
-        float animHeight = (float) heightAnimation.getValue();
         float animWidth = (float) widthAnimation.getValue();
-        float offset = getOffset() * 1.15f;
-        float round = scaled(3.5f);
-
+        float animHeight = (float) heightAnimation.getValue();
         int alpha = fullAlpha();
 
-        float headerSize = getFontSize(true);
-        float headerWidth = getSemiBoldFont().getWidth(getName(), headerSize);
+        float pad = scaled(6.5f);
+        float headerH = scaled(17.5f);
+        float titleSize = scaled(7.6f);
+        float rowSize = scaled(6.7f);
+        float rowH = rowSize + scaled(4.8f);
+        float round = scaled(5.5f);
 
-        width = headerWidth + getOffset() * 4.5f;
-        height = getDefaultHeight();
+        List<ContainerElement> elements = containerElements();
 
-        drawGlassCard(matrixStack, x, y, animWidth, animHeight, round, alpha, false);
-
-        float dotW = scaled(1.6f);
-        float headerTextY = y + getDefaultHeight() / 2f - headerSize / 2f;
-        RenderUtil.RECT.draw(matrixStack, x + offset, headerTextY + scaled(0.5f), dotW, Math.max(2f, headerSize - scaled(1f)), 0f, UIColors.primary(alpha));
-        getSemiBoldFont().drawText(matrixStack, getName(), x + offset + dotW + scaled(3.5f), headerTextY, headerSize, UIColors.textColor(alpha));
-
-        if (containerHeight > 1f) {
-            RenderUtil.RECT.draw(matrixStack, x + scaled(1f), y + getDefaultHeight(), Math.max(1f, animWidth - scaled(2f)), Math.max(0.75f, scaled(0.75f)), 0f,
-                    ColorUtil.setAlpha(new Color(38, 41, 54), alpha));
+        // Measure from the widest row plus the header count chip so the card never jumps.
+        float contentW = getSemiBoldFont().getWidth(getName(), titleSize) + scaled(30f);
+        for (ContainerElement element : elements) {
+            float rowText = getMediumFont().getWidth(element.getFirst(), rowSize)
+                    + getMediumFont().getWidth(element.getSecond().text(), rowSize);
+            contentW = Math.max(contentW, rowText + scaled(24f));
         }
+        width = Math.max(scaled(88f), contentW + pad * 2f);
+
+        containerHeight = 0f;
+        for (ContainerElement element : elements) {
+            if (element.isValid()) containerHeight += rowH * (float) element.getAnimation().getValue();
+        }
+        height = headerH + (containerHeight > 0.5f ? containerHeight + scaled(5f) : 0f) + pad * 0.9f;
+
+        drawHudCard(matrixStack, x, y, animWidth, animHeight, round, alpha);
+
+        // Header: gradient tick, title, live count chip.
+        float tickW = scaled(2.2f);
+        float tickH = scaled(8.6f);
+        float tickX = x + pad;
+        float tickY = y + (headerH - tickH) * 0.5f;
+        RenderUtil.GRADIENT_RECT.draw(matrixStack, tickX, tickY, tickW, tickH, tickW * 0.5f,
+                UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha), UIColors.secondary(alpha));
+
+        int visibleCount = 0;
+        for (ContainerElement element : elements) {
+            if (element.isValid() && element.getAnimation().getValue() > 0.25) visibleCount++;
+        }
+
+        String countText = String.valueOf(visibleCount);
+        float chipFont = scaled(5.8f);
+        float chipW = Math.max(scaled(13f), getSemiBoldFont().getWidth(countText, chipFont) + scaled(8f));
+        float chipH = scaled(10.5f);
+        float chipX = x + animWidth - pad - chipW;
+        float chipY = y + (headerH - chipH) * 0.5f;
+        float titleX = tickX + tickW + scaled(5f);
+        float titleMaxW = Math.max(scaled(10f), chipX - titleX - scaled(5f));
+
+        ScissorUtil.start(matrixStack, titleX, y, titleMaxW, headerH);
+        getSemiBoldFont().drawText(matrixStack, getName(), titleX, y + (headerH - titleSize) * 0.5f,
+                titleSize, UIColors.textColor(alpha));
+        ScissorUtil.stop(matrixStack);
+
+        drawHudChip(matrixStack, chipX, chipY, chipW, chipH, chipH * 0.5f, countText, chipFont,
+                UIColors.primary(alpha),
+                ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.14f)),
+                ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.34f)));
+
+        drawHudDivider(matrixStack, x + pad, y + headerH - scaled(0.4f),
+                Math.max(1f, animWidth - pad * 2f), alpha);
 
         ScissorUtil.start(matrixStack, x, y, animWidth, animHeight);
 
-        containerHeight = 0f;
-        float elementY = y + getDefaultHeight() + offset * 0.6f;
-        float elementSize = getFontSize(false);
-        float xFirst = x + offset;
-        float xSecondBase = x + animWidth - offset;
+        float rowY = y + headerH + scaled(4f);
+        float baseline = (rowH - rowSize) * 0.5f;
+        float nameX = x + pad;
+        float valueRight = x + animWidth - pad;
 
-        List<ContainerElement> elements = containerElements();
-        for (ContainerElement containerElement : elements) {
-            String first = containerElement.getFirst();
-            String second = containerElement.getSecond().text();
-            float anim = (float) containerElement.getAnimation().getValue();
-            float slide = scaled(1.5f) * (1f - anim);
+        for (ContainerElement element : elements) {
+            String first = element.getFirst();
+            String second = element.getSecond().text();
+            float anim = (float) element.getAnimation().getValue();
+            float slide = scaled(2f) * (1f - anim);
             int elementAlpha = (int) (anim * showAnimation.getValue() * 255f);
-            getMediumFont().drawText(matrixStack, first, xFirst, elementY - slide, elementSize, UIColors.textColor(elementAlpha));
 
-            float secondWidth = getMediumFont().getWidth(second, elementSize);
-            Color secondCol = containerElement.getSecond().color.equals(Color.WHITE) || containerElement.getSecond().color.equals(UIColors.textColor())
+            Color valueColor = element.getSecond().color.equals(Color.WHITE)
+                    || element.getSecond().color.equals(UIColors.textColor())
                     ? UIColors.inactiveTextColor(elementAlpha)
-                    : ColorUtil.setAlpha(containerElement.getSecond().color, elementAlpha);
-            getMediumFont().drawText(matrixStack, second, xSecondBase - secondWidth, elementY - slide, elementSize, secondCol);
+                    : ColorUtil.setAlpha(element.getSecond().color, elementAlpha);
 
-            float addition = elementSize + getGap() * 1.15f;
-            elementY += addition * anim;
+            // Bullet inherits the value colour so status widgets stay readable at a glance.
+            float dot = scaled(3f);
+            float dotX = nameX + scaled(0.5f);
+            float dotY = rowY + (rowH - dot) * 0.5f;
+            RenderUtil.RECT.draw(matrixStack, dotX, dotY, dot, dot, dot * 0.5f,
+                    ColorUtil.setAlpha(valueColor, (int) (elementAlpha * 0.85f)));
 
-            if (containerElement.isValid()) addHeight(addition);
+            float secondW = getMediumFont().getWidth(second, rowSize);
+            float nameAreaX = nameX + scaled(8f);
+            float nameMaxW = Math.max(scaled(10f), valueRight - secondW - scaled(7f) - nameAreaX);
 
-            updateWidth(first, second, offset * 4.5f + scaled(6f));
+            ScissorUtil.start(matrixStack, nameAreaX, rowY, nameMaxW, rowH);
+            getMediumFont().drawText(matrixStack, first, nameAreaX, rowY + baseline - slide, rowSize,
+                    UIColors.textColor(elementAlpha));
+            ScissorUtil.stop(matrixStack);
+
+            getMediumFont().drawText(matrixStack, second, valueRight - secondW, rowY + baseline - slide, rowSize, valueColor);
+
+            rowY += rowH * anim;
         }
 
         ScissorUtil.stop(matrixStack);
