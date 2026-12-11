@@ -41,15 +41,19 @@ public class AuraModule extends Module {
     public final CombatExecutor combatExecutor = new CombatExecutor();
     private final SpookyTimeRotation spookyTimeRotation = new SpookyTimeRotation(combatExecutor.combatManager().clickScheduler());
     private final GrimRotation grimRotation = new GrimRotation();
+    private final SlothRotation slothRotation = new SlothRotation();
+    private final ShardRotation shardRotation = new ShardRotation();
 
     // aiming
     @Getter private final ModeSetting aimMode = new ModeSetting("Aim mode").value("Smooth").values(
             "Smooth", "Snap", "HvH",
             "Matrix", "Vulcan",
-            "Grim", "Neuro", "Spooky Time"
+            "Grim", "Sloth", "Shard", "Neuro", "Spooky Time"
     ).onAction(() -> {
         spookyTimeRotation.reset();
         grimRotation.reset();
+        slothRotation.reset();
+        shardRotation.reset();
         if (getAimMode().is("Neuro")) {
             if (predictor.isLoaded()) {
                 predictor.close();
@@ -124,6 +128,8 @@ public class AuraModule extends Module {
         }
         spookyTimeRotation.reset();
         grimRotation.reset();
+        slothRotation.reset();
+        shardRotation.reset();
         predictor.close();
     }
 
@@ -133,6 +139,8 @@ public class AuraModule extends Module {
         target = null;
         spookyTimeRotation.reset();
         grimRotation.reset();
+        slothRotation.reset();
+        shardRotation.reset();
 
         if (aimMode.is("Neuro") && !predictor.isLoaded()) {
             loadModel();
@@ -235,7 +243,7 @@ public class AuraModule extends Module {
                 RotationUtil.rayCastBox(target, aimVec)
         ) > getAttackDistance()) return;
 
-        if ((aimMode.is("Spooky Time") || aimMode.is("Grim")) && !mc.player.isGliding()) {
+        if ((aimMode.is("Spooky Time") || aimMode.is("Grim") || aimMode.is("Sloth") || aimMode.is("Shard")) && !mc.player.isGliding()) {
             Rotation activeRot = RotationManager.getInstance().getRotation();
             if (options.isEnabled("Raytrace")) {
                 EntityHitResult trace = RaytracingUtil.raytraceEntity(
@@ -287,6 +295,8 @@ public class AuraModule extends Module {
             case "HvH"  -> new InstantRotation();
             case "Spooky Time" -> spookyTimeRotation;
             case "Grim" -> grimRotation;
+            case "Sloth" -> slothRotation;
+            case "Shard" -> shardRotation;
             case "Holy World" -> new UniversalRotation(MathUtil.randomInRange(125, 155), MathUtil.randomInRange(30, 60), true, true);
             case "Vulcan" -> new UniversalRotation(120, 60, false, false);
             case "Lony Grief" -> new LonyGriefRotation();

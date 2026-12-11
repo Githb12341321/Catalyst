@@ -139,16 +139,6 @@ public class ModuleComponent extends ExpandableComponent {
                     headerFill, cardBorder);
         }
 
-        // Aurora cap: lit when the module is active, faint on hover.
-        float capStrength = Math.max(enabled, hovered * 0.38f);
-        if (capStrength > 0.03f) {
-            int capAlpha = (int) (fullAlpha * capStrength * 0.92f);
-            float capInset = scaled(4.5f);
-            RenderUtil.GRADIENT_RECT.draw(ms, getX() + capInset, getY(), getWidth() - capInset * 2f, 1.05f, 0.5f,
-                    UIColors.primary(capAlpha), UIColors.secondary(capAlpha),
-                    UIColors.primary(capAlpha), UIColors.secondary(capAlpha));
-        }
-
         float nameAnim = 1f - (float) bindAnimation.getValue();
         float bindAnim = (float) bindAnimation.getValue();
         float fontSize = scaled(6.9f);
@@ -211,13 +201,6 @@ public class ModuleComponent extends ExpandableComponent {
         Color onBody = ColorUtil.lerp(new Color(18, 20, 30), UIColors.primary(), 0.14f);
         Color cardBg = ColorUtil.setAlpha(ColorUtil.lerp(offBody, onBody, enabled), (int) (fullAlpha * 0.95f));
         RenderUtil.RECT.draw(ms, getX() + 0.7f, getY() + 0.7f, getWidth() - 1.4f, totalH - 1.4f, cardRound - 0.5f, cardBg);
-
-        if (enabled > 0.04f) {
-            int topA = (int) (fullAlpha * enabled * 0.90f);
-            RenderUtil.GRADIENT_RECT.draw(ms, getX() + scaled(8f), getY() + 0.7f, getWidth() - scaled(16f), scaled(1.2f),
-                    scaled(0.5f), UIColors.primary(topA), UIColors.secondary(topA),
-                    UIColors.primary(topA), UIColors.secondary(topA));
-        }
 
         if (openAnim > 0.0f) {
             RenderUtil.RECT.draw(ms, getX() + scaled(4f), getY() + headerH, getWidth() - scaled(8f), scaled(0.7f), 0f,

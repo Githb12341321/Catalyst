@@ -2,6 +2,7 @@ package sweetie.evaware.client.features.modules.combat;
 
 import lombok.Getter;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.util.math.Vec3d;
 import sweetie.evaware.api.event.Listener;
 import sweetie.evaware.api.event.EventListener;
 import sweetie.evaware.api.event.events.client.PacketEvent;
@@ -12,12 +13,24 @@ import sweetie.evaware.api.module.ModuleRegister;
 import sweetie.evaware.api.module.setting.BooleanSetting;
 import sweetie.evaware.api.module.setting.ModeSetting;
 import sweetie.evaware.api.module.setting.MultiBooleanSetting;
+import sweetie.evaware.api.module.setting.SliderSetting;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 @ModuleRegister(name = "Velocity", category = Category.COMBAT)
 public class VelocityModule extends Module {
     @Getter private static final VelocityModule instance = new VelocityModule();
 
     private final ModeSetting knockback = new ModeSetting("Knockback").value("None").values("None", "Cancel", "Jump reset");
+
+    private final BooleanSetting throttle = new BooleanSetting("Throttle").value(true)
+            .setVisible(() -> knockback.is("Cancel"));
+
+    private final SliderSetting minSpeed = new SliderSetting("Min speed").value(0.0f).range(0.0f, 1.0f).step(0.01f)
+            .setVisible(() -> knockback.is("Cancel") && throttle.getValue());
+
+    private final SliderSetting passChance = new SliderSetting("Pass chance").value(0f).range(0f, 100f).step(1f)
+            .setVisible(() -> knockback.is("Cancel") && throttle.getValue());
 
     private final MultiBooleanSetting pushing = new MultiBooleanSetting("Pushing").value(
             new BooleanSetting("Block").value(true),
@@ -27,10 +40,9 @@ public class VelocityModule extends Module {
     );
 
     private boolean isFallDamage = false;
-    private int limitUntilJump = 0;
 
     public VelocityModule() {
-        addSettings(knockback, pushing);
+        addSettings(knockback, throttle, minSpeed, passChance, pushing);
     }
 
     @Override
@@ -63,6 +75,7 @@ public class VelocityModule extends Module {
         if (data.packet() instanceof EntityVelocityUpdateS2CPacket velocityPacket && velocityPacket.getEntityId() == mc.player.getId()) {
             switch (knockback.getValue()) {
                 case "Cancel" -> {
+                    if (shouldPass(velocityPacket.getVelocity())) return;
                     event.setCancel(true);
                 }
 
@@ -73,6 +86,26 @@ public class VelocityModule extends Module {
                 }
             }
         }
+    }
+
+    /**
+     * A perfect 100% cancel is a signature, not a bypass: Grim's velocity check
+     * compares the displacement after the packet to the expected knockback, so a
+     * player who never moves on any hit is easy to separate from a legit one.
+     * Small pushes stay natural and a configurable share of real knockbacks is
+     * let through, which keeps the distribution believable.
+     */
+    private boolean shouldPass(Vec3d velocity) {
+        if (!throttle.getValue()) return false;
+
+        float chance = passChance.getValue();
+        if (chance > 0f && ThreadLocalRandom.current().nextFloat() * 100f < chance) return true;
+
+        float min = minSpeed.getValue();
+        if (min <= 0f) return false;
+
+        double horizontal = Math.hypot(velocity.x, velocity.z);
+        return horizontal < min;
     }
 
     public boolean cancelPush(PushingSource data) {

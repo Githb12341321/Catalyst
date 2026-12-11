@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import sweetie.evaware.api.event.events.player.move.MotionEvent;
 import sweetie.evaware.api.event.events.player.other.CloseScreenEvent;
 import sweetie.evaware.api.event.events.player.other.UpdateEvent;
@@ -125,6 +126,20 @@ public class MixinClientPlayerEntity extends AbstractClientPlayerEntity {
         if (NoSlowModule.getInstance().isEnabled()) return false;
 
         return original;
+    }
+
+    /**
+     * 1.21+ moved the item-use slowdown out of the movement code and into the
+     * USE_EFFECTS component's speedMultiplier. ClientPlayerEntity multiplies its
+     * input by that value in applyMovementSpeedFactors, so cancelling it here is
+     * what actually removes the 0.2x crawl. Without this hook NoSlow only touched
+     * sprint blocking and the player still moved at walking-in-molasses speed.
+     */
+    @Inject(method = "getActiveItemSpeedMultiplier", at = @At("HEAD"), cancellable = true)
+    private void noSlowSpeedHook(CallbackInfoReturnable<Float> cir) {
+        if (NoSlowModule.getInstance().doUseNoSlow()) {
+            cir.setReturnValue(1.0f);
+        }
     }
 
     @Inject(method = "closeHandledScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayNetworkHandler;sendPacket(Lnet/minecraft/network/packet/Packet;)V"), cancellable = true)

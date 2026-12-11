@@ -294,24 +294,6 @@ public class CSClickGuiView implements QuickImports {
             );
             (a > 0.5f ? Fonts.SF_SEMIBOLD : Fonts.SF_MEDIUM)
                     .drawText(ms, cat.getLabel(), sx + 19.5f * s, ty + (tabH - textFont) * 0.5f, textFont, textCol);
-
-            long activeCount = countActiveModules(panels, cat);
-            if (activeCount > 0) {
-                String badge = String.valueOf(activeCount);
-                float badgeFont = 5.4f * s;
-                float bw = Math.max(9.5f * s, Fonts.SF_MEDIUM.getWidth(badge, badgeFont) + 4.5f * s);
-                float bh = badgeFont + 2.2f * s;
-                float bx = sx + innerW - bw - 3.5f * s;
-                float by = ty + (tabH - bh) * 0.5f;
-                Color badgeBg = ColorUtil.lerp(
-                        new Color(28, 30, 44, (int) (fullAlpha * 0.85f)),
-                        UIColors.tintedSurface(UIColors.primary(), 0.28f, (int) (fullAlpha * 0.94f)),
-                        a
-                );
-                RenderUtil.RECT.draw(ms, bx, by, bw, bh, bh * 0.45f, badgeBg);
-                Fonts.SF_MEDIUM.drawCenteredText(ms, badge, bx + bw * 0.5f, by + (bh - badgeFont) * 0.5f,
-                        badgeFont, a > 0.5f ? UIColors.textColor(fullAlpha) : UIColors.inactiveTextColor(fullAlpha));
-            }
         }
 
         // 4) Bottom Sidebar Controls: Switcher [ Panel | CS ] + Themes / Media

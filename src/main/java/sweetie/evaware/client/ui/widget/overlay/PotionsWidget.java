@@ -14,7 +14,7 @@ import java.util.*;
 public class PotionsWidget extends ContainerWidget {
     public PotionsWidget() {
         super(8f, 225f);
-        setEnabled(true);
+        setEnabled(false);
     }
 
     @Override

@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sweetie.evaware.api.event.events.render.Render2DEvent;
+import sweetie.evaware.api.system.backend.HookGate;
 import sweetie.evaware.api.utils.render.KawaseBlurProgram;
 import sweetie.evaware.client.features.modules.render.CrosshairModule;
 import sweetie.evaware.client.features.modules.render.InterfaceModule;
@@ -20,6 +21,8 @@ import sweetie.evaware.client.features.modules.render.RemovalsModule;
 public class MixinInGameHud {
     @Inject(method = "render", at = @At("HEAD"))
     public void renderHook(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (HookGate.hidden()) return;
+
         RenderUtil.matrices().loadIdentity();
         KawaseBlurProgram.render(RenderUtil.matrices());
 

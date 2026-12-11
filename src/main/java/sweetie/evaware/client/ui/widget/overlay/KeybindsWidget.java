@@ -11,7 +11,7 @@ import java.util.*;
 public class KeybindsWidget extends ContainerWidget {
     public KeybindsWidget() {
         super(8f, 155f);
-        setEnabled(true);
+        setEnabled(false);
     }
 
     @Override

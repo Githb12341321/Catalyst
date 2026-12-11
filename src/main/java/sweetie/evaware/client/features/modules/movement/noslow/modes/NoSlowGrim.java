@@ -24,7 +24,13 @@ public class NoSlowGrim extends NoSlowMode {
             }
 
             case TICK -> {
-
+                // Refresh the use-item packet on the off hand every other tick. The
+                // server rebinds activeHand to the empty hand, drops the use state,
+                // and gets no slowdown to predict against.
+                if (slowingCancel() && mc.player.isUsingItem()) {
+                    Hand hand = mc.player.getActiveHand() == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+                    sendPacket(new PlayerInteractItemC2SPacket(hand, 0, mc.player.getYaw(), mc.player.getPitch()));
+                }
             }
         }
     }

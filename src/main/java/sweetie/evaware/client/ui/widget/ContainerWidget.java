@@ -92,40 +92,15 @@ public abstract class ContainerWidget extends Widget {
 
         drawHudCard(matrixStack, x, y, animWidth, animHeight, round, alpha);
 
-        // Header: gradient tick, title, live count chip.
-        float tickW = scaled(2.2f);
-        float tickH = scaled(8.6f);
-        float tickX = x + pad;
-        float tickY = y + (headerH - tickH) * 0.5f;
-        RenderUtil.GRADIENT_RECT.draw(matrixStack, tickX, tickY, tickW, tickH, tickW * 0.5f,
-                UIColors.primary(alpha), UIColors.secondary(alpha), UIColors.primary(alpha), UIColors.secondary(alpha));
-
-        int visibleCount = 0;
-        for (ContainerElement element : elements) {
-            if (element.isValid() && element.getAnimation().getValue() > 0.25) visibleCount++;
-        }
-
-        String countText = String.valueOf(visibleCount);
-        float chipFont = scaled(5.8f);
-        float chipW = Math.max(scaled(13f), getSemiBoldFont().getWidth(countText, chipFont) + scaled(8f));
-        float chipH = scaled(10.5f);
-        float chipX = x + animWidth - pad - chipW;
-        float chipY = y + (headerH - chipH) * 0.5f;
-        float titleX = tickX + tickW + scaled(5f);
-        float titleMaxW = Math.max(scaled(10f), chipX - titleX - scaled(5f));
+        // Header: title only. The count chip, accent stripe and divider are gone,
+        // so the card reads as one quiet panel.
+        float titleX = x + pad;
+        float titleMaxW = Math.max(scaled(10f), animWidth - pad * 2f);
 
         ScissorUtil.start(matrixStack, titleX, y, titleMaxW, headerH);
         getSemiBoldFont().drawText(matrixStack, getName(), titleX, y + (headerH - titleSize) * 0.5f,
                 titleSize, UIColors.textColor(alpha));
         ScissorUtil.stop(matrixStack);
-
-        drawHudChip(matrixStack, chipX, chipY, chipW, chipH, chipH * 0.5f, countText, chipFont,
-                UIColors.primary(alpha),
-                ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.14f)),
-                ColorUtil.setAlpha(UIColors.primary(), (int) (alpha * 0.34f)));
-
-        drawHudDivider(matrixStack, x + pad, y + headerH - scaled(0.4f),
-                Math.max(1f, animWidth - pad * 2f), alpha);
 
         ScissorUtil.start(matrixStack, x, y, animWidth, animHeight);
 

@@ -21,6 +21,8 @@ public class WidgetManager implements QuickImports {
     public void load() {
         register(
                 new WatermarkWidget(),
+                new HvHHotkeysWidget(),
+                new HvHPotionsWidget(),
                 new KeybindsWidget(),
                 new PotionsWidget(),
                 new StaffsWidget(),

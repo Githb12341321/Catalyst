@@ -14,9 +14,10 @@ public class NitroFireworkModule extends Module {
 
     private final NitroFireworkCustom nitroFireworkCustom = new NitroFireworkCustom(() -> getMode().is("Custom"));
     private final NitroFireworkLG nitroFireworkLG = new NitroFireworkLG(() -> getMode().is("Grim"));
+    private final NitroFireworkBravo nitroFireworkBravo = new NitroFireworkBravo(() -> getMode().is("BravoHvH"));
 
     private final NitroFireworkMode[] modes = new NitroFireworkMode[]{
-            nitroFireworkCustom, nitroFireworkLG
+            nitroFireworkCustom, nitroFireworkLG, nitroFireworkBravo
     };
 
     public NitroFireworkMode currentMode = nitroFireworkCustom;
@@ -31,6 +32,7 @@ public class NitroFireworkModule extends Module {
         addSettings(mode);
         getSettings().addAll(nitroFireworkCustom.getSettings());
         getSettings().addAll(nitroFireworkLG.getSettings());
+        getSettings().addAll(nitroFireworkBravo.getSettings());
     }
 
     @Override

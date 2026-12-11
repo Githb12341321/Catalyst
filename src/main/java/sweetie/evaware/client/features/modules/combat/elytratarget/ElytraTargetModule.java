@@ -22,8 +22,12 @@ public class ElytraTargetModule extends Module {
     public final ElytraRotationProcessor elytraRotationProcessor = new ElytraRotationProcessor(this);
 
     private final BooleanSetting autoFirework = new BooleanSetting("Auto firework").value(false);
-    private final SliderSetting fireworkDelay = new SliderSetting("Firework delay").value(700f).range(300f, 2000f).step(50f)
+    private final SliderSetting fireworkDelay = new SliderSetting("Firework delay").value(400f).range(200f, 2000f).step(10f)
             .setVisible(autoFirework::getValue);
+    private final BooleanSetting boostOnlyWhenBehind = new BooleanSetting("Boost when behind").value(true)
+            .setVisible(autoFirework::getValue);
+    private final SliderSetting boostDistance = new SliderSetting("Boost dist").value(14f).range(4f, 40f).step(1f)
+            .setVisible(() -> autoFirework.getValue() && boostOnlyWhenBehind.getValue());
     private final BooleanSetting legitFirework = new BooleanSetting("Legit firework").value(false)
             .setVisible(autoFirework::getValue);
 
@@ -32,7 +36,7 @@ public class ElytraTargetModule extends Module {
 
     public ElytraTargetModule() {
         addSettings(elytraRotationProcessor.getSettings());
-        addSettings(autoFirework, fireworkDelay, legitFirework);
+        addSettings(autoFirework, fireworkDelay, boostOnlyWhenBehind, boostDistance, legitFirework);
         fireworkUsage.setUseRotation(false);
     }
 
@@ -60,9 +64,19 @@ public class ElytraTargetModule extends Module {
         double dist = mc.player.getEyePos().distanceTo(target.getEntityPos());
         if (dist <= 3.5) return;
 
+        if (boostOnlyWhenBehind.getValue()
+                && !ElytraChase.shouldBoost(mc.player.getVelocity(), target, dist, boostDistance.getValue())) {
+            return;
+        }
+
         if (fireworkTimer.finished(fireworkDelay.getValue().longValue())) {
             fireworkUsage.handleUse(legitFirework.getValue());
             fireworkTimer.reset();
         }
+    }
+
+    @Override
+    public void onDisable() {
+        elytraRotationProcessor.reset();
     }
 }
