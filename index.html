@@ -1,686 +1,85 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" id="top">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline — 1.21.11 Fabric</title>
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <style>
-    :root {
-      --bg: #090909;
-      --surface: #101010;
-      --surface-2: #161616;
-      --border: #262626;
-      --text: #f4f4f4;
-      --muted: #909090;
-      --accent: #7f7f7f;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .mono { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 24px 56px; }
-
-    /* Header */
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-name { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
-    .brand-tag { font-size: 12px; color: var(--muted); }
-    .nav { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
-    .nav a:hover { color: var(--text); }
-    .actions { display: flex; align-items: center; gap: 8px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text);
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-    .btn:hover { background: var(--surface-2); border-color: #393939; }
-    .btn-solid {
-      background: var(--text); color: var(--bg); border-color: var(--text);
-    }
-    .btn-solid:hover { opacity: 0.9; background: var(--text); }
-
-    /* Hero */
-    .hero {
-      display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 36px; align-items: start;
-      padding: 48px 0 40px;
-    }
-    @media (max-width: 880px) {
-      .hero, .spec-grid, .release-body, .cols-3, .cl-grid { grid-template-columns: 1fr !important; }
-      .cl-list { border-right: none !important; border-bottom: 1px solid var(--border); }
-    }
-    .eyebrow { font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
-    h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 600; letter-spacing: -0.03em; margin: 12px 0 14px; line-height: 1.1; }
-    .lead { font-size: 14px; color: var(--muted); line-height: 1.65; margin: 0 0 22px; }
-
-    .metrics {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
-    }
-    .metric-label { font-size: 11px; color: var(--muted); }
-    .metric-val { font-size: 13px; font-weight: 600; margin-top: 3px; }
-
-    /* Wireframe Preview */
-    .preview-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    }
-    .preview-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted);
-    }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
-    .seg button {
-      border: 0; background: transparent; color: var(--muted); padding: 4px 12px; font-size: 12px;
-      font-weight: 500; cursor: pointer;
-    }
-    .seg button.active { background: var(--text); color: var(--bg); }
-    .preview-body { padding: 14px; }
-    .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .panel {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px;
-    }
-    .panel-title {
-      font-weight: 600; text-align: center; padding-bottom: 8px; margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .row-item {
-      padding: 6px 8px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 6px;
-      display: flex; justify-content: space-between; cursor: pointer; color: var(--muted);
-    }
-    .row-item.on { border-color: var(--text); color: var(--text); font-weight: 500; }
-
-    /* Spec Table Grid */
-    .sec-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
-    }
-    .sec-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
-    .spec-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    }
-    .spec-cell { padding: 20px; border-right: 1px solid var(--border); }
-    .spec-cell:last-child { border-right: none; }
-    .spec-num { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-    .spec-cell h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
-    .spec-cell p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
-
-    /* Release Box */
-    .release {
-      margin-top: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    }
-    .release-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
-      padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 12px;
-    }
-    .release-body {
-      display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 24px; padding: 20px 18px; align-items: center;
-    }
-    .cmd {
-      margin-top: 12px; padding: 9px 12px; border-radius: 5px; background: var(--bg);
-      border: 1px solid var(--border); font-size: 12px; color: var(--muted); overflow-x: auto;
-    }
-    .kv {
-      display: flex; justify-content: space-between; padding: 7px 0;
-      border-bottom: 1px solid var(--border); font-size: 12px;
-    }
-
-    /* Changelog & History */
-    .cl-section { margin-top: 44px; }
-    .cl-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    }
-    .cl-grid {
-      display: grid; grid-template-columns: 310px 1fr; min-height: 320px;
-    }
-    .cl-list {
-      border-right: 1px solid var(--border); background: var(--bg);
-      display: flex; flex-direction: column;
-    }
-    .cl-item {
-      padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
-      text-align: left; background: transparent; border-left: 2px solid transparent;
-      border-top: 0; border-right: 0; color: inherit; width: 100%; font: inherit;
-      transition: background 0.12s ease;
-    }
-    .cl-item:last-child { border-bottom: none; }
-    .cl-item:hover { background: var(--surface); }
-    .cl-item.active {
-      background: var(--surface); border-left-color: var(--accent);
-    }
-    .cl-item-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600;
-    }
-    .cl-item-title { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
-    .cl-item.active .cl-item-title { color: var(--text); }
-    .cl-badge {
-      font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .cl-badge.latest { border-color: var(--text); color: var(--text); }
-    .cl-detail { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .cl-detail-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
-    .cl-detail-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
-    .cl-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .cl-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-    .cl-entry {
-      display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start;
-      font-size: 13px; line-height: 1.55; color: var(--muted);
-    }
-    .cl-entry strong { color: var(--text); font-weight: 600; }
-    .cl-tag {
-      display: inline-flex; justify-content: center; align-items: center;
-      font-size: 10px; font-weight: 600; padding: 2px 0; border-radius: 4px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      margin-top: 2px;
-    }
-    .cl-tag.add { border-color: #4d4d4d; color: #bcbcbc; }
-    .cl-tag.chg { border-color: #434343; color: #b0b0b0; }
-    .cl-tag.rem { border-color: #414141; color: #aaaaaa; }
-
-    /* FAQ */
-    .faq { margin-top: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
-    details { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
-    details:last-child { border-bottom: none; }
-    summary { font-weight: 600; cursor: pointer; }
-    details p { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
-
-    footer {
-      margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141318">
+  <meta name="description" content="Offline — клиент для Minecraft 1.21.11 на Fabric. Настраиваемый HUD, редактор тем и модули для игры.">
+  <title>Offline Client — Minecraft 1.21.11</title>
+  <link rel="icon" href="./favicon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./releases.js"></script>
+  <script defer src="./site.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">
-        <img src="favicon.png" alt="Offline" width="22" height="22" style="display:block;border-radius:5px;" />
-        <span class="brand-name">OFFLINE</span>
-        <span class="brand-tag mono">1.21.11 • FABRIC</span>
-      </div>
-      <nav class="nav">
-        <a id="navInterface" href="#interface">Интерфейс</a>
-        <a id="navSpecs" href="#specs">Спецификация</a>
-        <a id="navDownload" href="#download">Загрузка</a>
-        <a id="navChangelog" href="#changelog">Ченжлог</a>
-        <a id="navFaq" href="#faq">FAQ</a>
-      </nav>
-      <div class="actions">
-        <button id="langBtn" class="btn mono">RU</button>
-        <a href="#download" id="navCta" class="btn btn-solid">Скачать лоадер</a>
-      </div>
-    </header>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="shell topbar">
+    <a class="brand" href="#top"><span class="brand-icon"><img src="./favicon.png" alt="" width="40" height="40"></span> Offline<span class="brand-muted">Client</span></a>
+    <nav aria-label="Разделы сайта">
+      <a href="#specs">Возможности</a><a href="#interface">Интерфейс</a><a href="#changelog">Обновления</a>
+    </nav>
+    <a class="button outlined nav-download" href="#download">Загрузки <span aria-hidden="true">↗</span></a>
+  </header>
 
-    <section class="hero">
-      <div>
-        <div class="eyebrow mono">MINECRAFT JAVA 1.21.11</div>
-        <h1>Offline Client</h1>
-        <p id="heroDesc" class="lead">
-          Минималистичный клиент на Fabric 0.19.3. Двухрежимный интерфейс без визуального шума, настройка размеров панелей и нативный Rust-лоадер с автообновлением из GitHub Releases.
-        </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <a href="#download" id="heroCta" class="btn btn-solid">Скачать Offline Loader</a>
-          <a href="#specs" id="heroSec" class="btn">Характеристики</a>
-        </div>
-
-        <div class="metrics">
-          <div><div class="metric-label mono">RUNTIME</div><div class="metric-val">Java 21</div></div>
-          <div><div class="metric-label mono">LOADER</div><div class="metric-val">Rust / Native</div></div>
-          <div><div class="metric-label mono">UPDATES</div><div class="metric-val">GitHub API</div></div>
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="platform"><span></span> MINECRAFT 1.21.11 <b> / </b> FABRIC</p>
+        <h1 id="hero-title">Offline<span>Client.</span></h1>
+        <p class="lead">Клиент для Minecraft с настраиваемым HUD, редактором тем и модулями для игры.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Githb12341321/Catalyst/releases/latest/download/offline-loader.exe"><span aria-hidden="true">↓</span> Скачать для Windows</a>
+          <a class="button tonal" href="#interface">Смотреть интерфейс <span aria-hidden="true">↘</span></a>
         </div>
       </div>
-
-      <div id="interface" class="preview-box">
-        <div class="preview-head">
-          <span class="mono">PREVIEW // CLICKGUI</span>
-          <div class="seg">
-            <button id="mPanel" class="active">Panel</button>
-            <button id="mCs">CS</button>
-          </div>
-        </div>
-        <div id="stage" class="preview-body"></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-corner top-left"></div><div class="art-corner bottom-right"></div>
+        <canvas id="voxel" width="1000" height="850"></canvas>
+        <span class="art-coordinate">◈ &nbsp; OFFLINE / 3.2.16</span>
       </div>
     </section>
 
-    <section id="specs">
-      <div class="sec-head">
-        <h2>Архитектура</h2>
-        <span class="mono" style="font-size:12px; color:var(--muted);">SYSTEM SPEC</span>
-      </div>
-      <div class="spec-grid">
-        <div class="spec-cell">
-          <div class="spec-num mono">01 / CLICKGUI</div>
-          <h3>Panel и CS макеты</h3>
-          <p>Центрированная сетка панелей одинаковой длины с прокруткой и трёхколоночный инспектор. Регулировка Scale, Width и Height во вкладке Size.</p>
-        </div>
-        <div class="spec-cell">
-          <div class="spec-num mono">02 / THEMES</div>
-          <h3>Встроенный Theme Editor</h3>
-          <p>Редактирование всех цветов интерфейса на лету (Offline, Obsidian, Crimson, Lavender) с сохранением пользовательских пресетов.</p>
-        </div>
-        <div class="spec-cell">
-          <div class="spec-num mono">03 / COMBAT &amp; HUD</div>
-          <h3>Ротации и оверлей</h3>
-          <p>Режим SpookyTime и мультипоинты в Attack Aura, настраиваемые виджеты HUD, блюр-постобработка и медиа-интеграция.</p>
-        </div>
+    <section id="specs" class="section" aria-labelledby="features-title">
+      <div class="section-head"><h2 id="features-title">Возможности</h2><a class="small-link" href="#interface">Попробовать интерфейс ↘</a></div>
+      <div class="feature-grid">
+        <article class="feature lilac"><span class="feature-icon" aria-hidden="true">◫</span><h3>HUD и ClickGUI</h3><p>Два варианта меню, Panel и CS. Настраивай расположение виджетов и оформляй интерфейс в Theme Editor.</p></article>
+        <article class="feature mint"><span class="feature-icon" aria-hidden="true">✦</span><h3>Визуальные эффекты</h3><p>Анимированное небо, Target HUD и виджет медиаплеера с обложками треков.</p></article>
+        <article class="feature peach"><span class="feature-icon" aria-hidden="true">↓</span><h3>Установка и моды</h3><p>Лоадер подготовит Java и Fabric. Моды можно добавить из Modrinth, CurseForge или локального файла.</p></article>
       </div>
     </section>
 
-    <section id="download" class="release">
-      <div class="release-top">
-        <span class="mono" style="font-weight:600;">RELEASE // OFFLINE LOADER</span>
-        <span class="mono" style="color:var(--muted);">WINDOWS X64 • NATIVE RUST</span>
-      </div>
-      <div class="release-body">
-        <div>
-          <h3 style="margin:0 0 8px; font-size:16px;">Установка через лоадер</h3>
-          <p id="releaseDesc" class="lead" style="font-size:12px; margin:0;">
-            Лоадер проверяет последний релиз в GitHub Releases, автоматически скачивает Minecraft 1.21.11, Fabric 0.19.3, Java 21, позволяет ставить кастомные моды (Modrinth / CurseForge / .jar) и запускает игру напрямую.
-          </p>
-          <div class="cmd mono">https://github.com/Githb12341321/Catalyst/releases/latest</div>
+    <section class="section" id="interface" aria-labelledby="interface-title">
+      <div class="section-head"><h2 id="interface-title">Интерфейс</h2><p>Интерактивное превью ClickGUI</p></div>
+      <div class="demo">
+        <div class="demo-bar"><span><i></i> Offline <span class="subtle">/ ClickGUI</span></span><div class="segments" role="group" aria-label="Стиль меню"><button type="button" data-layout="panel" aria-pressed="true">Panel</button><button type="button" data-layout="cs" aria-pressed="false">CS</button></div></div>
+        <div class="demo-workspace" id="demo-workspace" data-layout="panel">
+          <div class="demo-categories" role="group" aria-label="Категории"><button type="button" data-category="Render" aria-pressed="true">◫ &nbsp; Render</button><button type="button" data-category="Player" aria-pressed="false">◇ &nbsp; Player</button></div>
+          <div class="demo-modules" id="demo-modules"></div>
         </div>
-        <div>
-          <div class="kv"><span style="color:var(--muted);">Целевая версия</span><span class="mono">1.21.11 • Fabric 0.19.3</span></div>
-          <div class="kv"><span style="color:var(--muted);">Регистрация</span><span class="mono">Не требуется</span></div>
-          <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
-            <a href="https://github.com/Githb12341321/Catalyst/releases/latest/download/offline-loader.exe" id="dlBtn" class="btn btn-solid" style="width:100%; padding:10px;">Скачать лоадер (.exe)</a>
-            <a href="https://github.com/Githb12341321/Catalyst/releases/latest" target="_blank" rel="noopener" class="btn" style="width:100%; padding:8px;">Открыть релизы GitHub (.jar / исходники)</a>
-          </div>
-        </div>
+        <p class="demo-note">Переключатели меняют только это превью.</p>
       </div>
     </section>
 
-    <section id="changelog" class="cl-section">
-      <div class="sec-head">
-        <h2 id="clTitle">Ченжлог и история</h2>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div class="seg" id="clFilters">
-            <button data-f="all" class="active">All</button>
-            <button data-f="add">Added</button>
-            <button data-f="chg">Changed</button>
-            <button data-f="rem">Removed</button>
-          </div>
-          <span class="mono" style="font-size:12px; color:var(--muted);">CHANGELOG // HISTORY</span>
-        </div>
-      </div>
-      <div class="cl-box">
-        <div class="cl-grid">
-          <div id="clList" class="cl-list"></div>
-          <div id="clDetail" class="cl-detail"></div>
-        </div>
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div><h2 id="download-title">Скачать Offline</h2><p>Minecraft 1.21.11 · Fabric 0.19.3 · Java 21</p></div>
+      <div class="actions"><a class="button primary" href="https://github.com/Githb12341321/Catalyst/releases/latest/download/offline-loader.exe"><span aria-hidden="true">↓</span> Лоадер для Windows</a><a class="button tonal" href="https://github.com/Githb12341321/Catalyst/releases/latest/download/offline-3.2.16.jar">Мод 3.2.16 (.jar)</a></div>
+    </section>
+
+    <section class="section" id="changelog" aria-labelledby="changelog-title">
+      <div class="section-head"><h2 id="changelog-title">Обновления</h2><a class="small-link" href="https://github.com/Githb12341321/Catalyst/releases">Релизы на GitHub ↗</a></div>
+      <div class="history" id="history">
+        <details open><summary>3.2.16 <span>11 декабря 2026</span></summary><p>Обновлены ClickGUI, главное меню и виджеты HUD. Медиаплеер лучше обрабатывает загрузку обложек.</p></details>
       </div>
     </section>
 
-    <section id="faq" class="faq">
-      <details open>
-        <summary>Как работает автообновление?</summary>
-        <p>При открытии и запуске лоадер запрашивает последний релиз через GitHub Releases API и сравнивает тег с сохранённым в config.json.</p>
-      </details>
-      <details>
-        <summary>Как изменить размер панелей в меню?</summary>
-        <p>Открой вкладку Size в левой панели Theme Editor или настройки модуля Click GUI в категории Render.</p>
-      </details>
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-head"><h2 id="faq-title">Частые вопросы</h2></div>
+      <details><summary>Как установить клиент?</summary><p>Скачай и запусти лоадер для Windows. Выбери папку игры и нажми кнопку запуска. Лоадер подготовит Minecraft 1.21.11, Fabric и Java 21. Для ручной установки скачай JAR и положи его в папку mods профиля Fabric 1.21.11 с Fabric API.</p></details>
+      <details><summary>Как обновить клиент?</summary><p>Лоадер проверяет наличие новой версии через GitHub Releases. При ручной установке скачай новый JAR и замени им предыдущий файл в папке mods.</p></details>
+      <details><summary>Где поменять размер панелей?</summary><p>Открой вкладку Size в Theme Editor или настройки Click GUI в категории Render.</p></details>
     </section>
+  </main>
 
-    <footer class="mono">
-      <span>OFFLINE CLIENT // 1.21.11</span>
-      <span>FABRIC 0.19.3</span>
-    </footer>
-  </div>
-
-  <script>
-    let mode = 'panel', ru = true, activeMod = 'Attack Aura';
-    let clIndex = 0, clFilter = 'all';
-
-    const mods = [
-      { name: 'Attack Aura', on: true, params: [['Aim Mode', 'Spooky / Grim'], ['Range', '3.0'], ['Move Fix', 'Free / Focus / Target']] },
-      { name: 'Target Esp', on: true, params: [['Mode', '12 (3D & 2D)'], ['Hurt Color', 'True'], ['Size', '1.0']] },
-      { name: 'Click GUI', on: true, params: [['Style', 'Panel / CS'], ['Scale', '0.85'], ['Width / Height', '82 / 190']] }
-    ];
-
-    const changelogHistory = [
-      {
-        version: 'v3.1.17',
-        build: '#06',
-        latest: true,
-        dateRu: '10 дек 2026',
-        dateEn: '10 Dec 2026',
-        commit: 'v3.1.17',
-        summaryRu: 'Фикс шейдеров: убран BOM, главное меню и ClickGUI снова работают на AMD и Intel',
-        summaryEn: 'Shader fix: stripped BOM, main menu and ClickGUI render on AMD and Intel again',
-        items: [
-          {
-            type: 'chg',
-            ru: '<strong>Фикс компиляции шейдеров</strong>: из всех <code>.vsh</code>/<code>.fsh</code>/<code>.glsl</code> удалён UTF-8 BOM. AMD Radeon (и строгие GL 3.3 драйверы) падали с <code>0:2: unexpected token</code> на <code>catalyst:core/rect/texture_rect</code>, из-за чего не собирался пайплайн и не показывалось кастомное меню.',
-            en: '<strong>Shader compile fix</strong>: removed the UTF-8 BOM from every <code>.vsh</code>/<code>.fsh</code>/<code>.glsl</code> source. AMD Radeon (and strict GL 3.3 drivers) failed with <code>0:2: unexpected token</code> on <code>catalyst:core/rect/texture_rect</code>, breaking the pipeline and hiding the custom menu.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Совместимость</strong>: шейдеры теперь грузятся одинаково на NVIDIA, AMD и Intel; ванильные пайплайны <code>minecraft:core/gui</code> больше не отваливаются вместе с ресурспаком.',
-            en: '<strong>Compatibility</strong>: shaders now load identically on NVIDIA, AMD, and Intel; vanilla <code>minecraft:core/gui</code> pipelines no longer fail with the resource reload.'
-          }
-        ]
-      },
-      {
-        version: 'v3.1.16',
-        build: '#05',
-        latest: false,
-        dateRu: '10 дек 2026',
-        dateEn: '10 Dec 2026',
-        commit: 'v3.1.16',
-        summaryRu: 'Ребренд в Offline, монохромная палитра и новый режим наводки Spooky Time',
-        summaryEn: 'Offline rebrand, monochrome palette & new Spooky Time aim mode',
-        items: [
-          {
-            type: 'chg',
-            ru: '<strong>Ребренд Catalyst → Offline</strong>: новое имя клиента в меню, watermark, заголовке окна лоадера и на сайте; обновлённые иконки и кнопка <code>Offline GUI</code>.',
-            en: '<strong>Catalyst → Offline rebrand</strong>: new client name across the menu, watermark, loader window, and website; refreshed icons and <code>Offline GUI</code> button.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Монохромная палитра</strong>: графитовые темы лоадера, серый акцент сайта и тематический градиент логотипа в меню и watermark.',
-            en: '<strong>Monochrome palette</strong>: graphite loader themes, gray site accent, and theme-gradient logo in the main menu and watermark.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Aura → <code>Spooky Time</code></strong>: новый режим наводки на основе угловых скоростей с расширенным edge-мультипоинтом и гейтом критов; <code>Snap on stop</code> по умолчанию выключен.',
-            en: '<strong>Aura → <code>Spooky Time</code></strong>: new velocity-based aim mode with a wider edge multipoint grid and crit gating; <code>Snap on stop</code> now defaults to off.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Лоадер</strong>: сборка переименована в <code>offline-loader.exe</code>, обновлена иконка и подписи скачивания/запуска.',
-            en: '<strong>Loader</strong>: build renamed to <code>offline-loader.exe</code>, updated icon and download/launch labels.'
-          }
-        ]
-      },
-      {
-        version: 'v3.1.15',
-        build: '#04',
-        latest: false,
-        dateRu: '08 дек 2026',
-        dateEn: '08 Dec 2026',
-        commit: 'v3.1.15',
-        summaryRu: 'Roulette, перегон Elytra Target, свап нагрудника/элитр в Air Stuck и фиксы Criticals',
-        summaryEn: 'Roulette, Elytra Target overtake, Air Stuck chestplate/elytra swap & Criticals fixes',
-        items: [
-          {
-            type: 'add',
-            ru: '<strong>Roulette (<code>Other -> Roulette</code>)</strong>: модуль-рулетка с настраиваемым шансом (по умолчанию 50% закрывает игру / 50% оставляет открытой).',
-            en: '<strong>Roulette (<code>Other -> Roulette</code>)</strong>: 50/50 russian roulette module with configurable close chance.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Elytra Target — перегон и Auto Firework</strong>: предсказание скорости <code>Simple</code>/<code>Physics</code> по дельте позиции, перегон (<code>Overtake</code>) со снапом в хитбокс (<code>Hit snap range</code>), <code>Free look</code> и авто-фейерверки.',
-            en: '<strong>Elytra Target — Overtake &amp; Auto Firework</strong>: delta-velocity <code>Simple</code>/<code>Physics</code> prediction, flight overtake with attack-tick hitbox snap, <code>Free look</code>, and auto fireworks.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Air Stuck — свап нагрудник ↔ элитры и фикс флагов</strong>: настройки <code>Swap chestplate</code> (<code>Elytra -> Chest</code> / <code>Always</code>) и <code>Auto glide</code>, исправлены флаги после выключения (<code>BadPacketsR</code>/<code>NegativeTimer</code>/<code>Simulation</code>) и криты в воздухе.',
-            en: '<strong>Air Stuck — Chestplate/Elytra Swap &amp; Flag Fix</strong>: added <code>Swap chestplate</code> (<code>Elytra -> Chest</code> / <code>Always</code>) &amp; <code>Auto glide</code>, fixed disable flags and mid-air criticals.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Criticals под Grim</strong>: срабатывают только при плавном падении и в паутине (<code>PositionAndOnGround</code> + баланс <code>Timer</code>).',
-            en: '<strong>Grim Criticals</strong>: restricted to Slow Falling and Cobweb states using <code>PositionAndOnGround</code> and <code>Timer</code> balancing.'
-          }
-        ]
-      },
-      {
-        version: 'v3.1.14',
-        build: '#03',
-        latest: false,
-        dateRu: '08 дек 2026',
-        dateEn: '08 Dec 2026',
-        commit: 'v3.1.14',
-        summaryRu: 'View Model в чате, 13 новых Swing-анимаций, 12 тем и 16:9 превью в Media Player',
-        summaryEn: 'Chat View Model editor, 13 new Swing animations, 12 themes & 16:9 Media Player preview',
-        items: [
-          {
-            type: 'add',
-            ru: '<strong>Переключатель главного меню (<code>Vanilla GUI</code> ↔ <code>Catalyst GUI</code>)</strong>: кнопка в правом верхнем углу возвращает оригинальное меню Minecraft, а кнопка на <code>TitleScreen</code> — клиентское.',
-            en: '<strong>Main Menu Switcher (<code>Vanilla GUI</code> ↔ <code>Catalyst GUI</code>)</strong>: top-right button switches between the custom Catalyst menu and vanilla <code>TitleScreen</code>.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>View Model — размер и редактор в чате</strong>: настройки <code>Right size</code> / <code>Left size</code>, перемещение руки зажатием ЛКМ и изменение размера колёсиком мыши прямо в чате.',
-            en: '<strong>View Model — item size &amp; chat editor</strong>: added <code>Right size</code> / <code>Left size</code> sliders plus LMB drag positioning and mouse wheel scaling directly in chat.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Swing Animation — 13 новых анимаций</strong>: добавлены <code>Swipe</code>, <code>Smooth</code>, <code>Exhibition</code>, <code>Sigma</code>, <code>Astolfo</code>, <code>Bonk</code>, <code>Punch</code>, <code>Twist</code>, <code>Wave</code>, <code>Down</code>, <code>Uppercut</code>, <code>Helicopter</code> и <code>Barrel</code> (всего 20 режимов).',
-            en: '<strong>Swing Animation — 13 new modes</strong>: added <code>Swipe</code>, <code>Smooth</code>, <code>Exhibition</code>, <code>Sigma</code>, <code>Astolfo</code>, <code>Bonk</code>, <code>Punch</code>, <code>Twist</code>, <code>Wave</code>, <code>Down</code>, <code>Uppercut</code>, <code>Helicopter</code>, and <code>Barrel</code> (20 modes total).'
-          },
-          {
-            type: 'add',
-            ru: '<strong>12 новых встроенных тем</strong>: <code>Emerald</code>, <code>Cyber</code>, <code>Sunset</code>, <code>Amethyst</code>, <code>Sakura</code>, <code>Gold</code>, <code>Mint</code>, <code>Bloodline</code>, <code>Nordic</code>, <code>Toxic</code>, <code>Mocha</code> и <code>Midnight</code> с автоподгрузкой в существующую папку <code>themes/</code>.',
-            en: '<strong>12 new built-in themes</strong>: <code>Emerald</code>, <code>Cyber</code>, <code>Sunset</code>, <code>Amethyst</code>, <code>Sakura</code>, <code>Gold</code>, <code>Mint</code>, <code>Bloodline</code>, <code>Nordic</code>, <code>Toxic</code>, <code>Mocha</code>, and <code>Midnight</code> with automatic sync into existing <code>themes/</code> folders.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Media Player — 16:9 превью видео</strong>: широкая карточка превью в стиле YouTube с бейджами статуса/длительности, центр-кропом и починкой подгрузки обложек из браузера.',
-            en: '<strong>Media Player — 16:9 video preview</strong>: YouTube-style thumbnail banner with status/duration badges, aspect-safe center crop, and thumbnail race fix.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Фиксы стабильности и темы Obsidian</strong>: исправлен краш <code>Target Esp</code> (<code>IllegalStateException: Not building!</code>) и контрастность кнопок/текста в теме <code>Obsidian</code>.',
-            en: '<strong>Stability &amp; Obsidian theme fixes</strong>: fixed <code>Target Esp</code> <code>BufferBuilder</code> crash and button/text contrast across the <code>Obsidian</code> theme.'
-          }
-        ]
-      },
-      {
-        version: 'v3.0.14',
-        build: '#02',
-        latest: false,
-        dateRu: '08 дек 2026',
-        dateEn: '08 Dec 2026',
-        commit: 'v3.0.14',
-        summaryRu: 'AirStuck & Criticals (BravoHvH), Grim ротация, TargetESP 2D/3D, Crosshair и Strict UI',
-        summaryEn: 'AirStuck & Criticals (BravoHvH), Grim rotation, TargetESP 2D/3D, Crosshair & Strict UI',
-        items: [
-          {
-            type: 'add',
-            ru: '<strong>Air Stuck (<code>Movement -> Air Stuck</code>)</strong>: режимы <code>BravoHvH</code> и <code>Packet</code> — заморозка в воздухе с сохранением ротации (<code>Allow rotate</code>) и поддержкой критических ударов в воздухе (<code>Air crits</code>).',
-            en: '<strong>Air Stuck (<code>Movement -> Air Stuck</code>)</strong>: <code>BravoHvH</code> and <code>Packet</code> modes — mid-air freeze keeping rotations (<code>Allow rotate</code>) and mid-air critical hits (<code>Air crits</code>).'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Criticals (<code>Combat -> Criticals</code>)</strong>: режимы <code>BravoHvH</code>, <code>Grim</code> и <code>Packet</code> с инъекцией <code>1e-6</code> падения перед ударом и интеграцией с <code>Aura</code> и <code>Air Stuck</code>.',
-            en: '<strong>Criticals (<code>Combat -> Criticals</code>)</strong>: <code>BravoHvH</code>, <code>Grim</code>, and <code>Packet</code> modes sending pre-attack micro-fall packets integrated with <code>Aura</code> and <code>Air Stuck</code>.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Ротация под Grim (<code>Aura -> Grim</code>)</strong>: нелинейная доводка с ограничением угловой скорости, модуляцией шага, защитой от <code>AimModulo360</code> / <code>ZeroPitch</code> и стабильным мультипоинтом.',
-            en: '<strong>GrimAC rotation (<code>Aura -> Grim</code>)</strong>: bounded angular velocity, step modulation, <code>AimModulo360</code> / zero-pitch protection, and stable core multipoint aiming.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Target Esp — 9 новых 3D и 2D режимов</strong>: 3D (<code>Square 3D</code>, <code>Ring</code>, <code>Spiral</code>, <code>Soul</code>, <code>Box 3D</code>, <code>Crystal</code>), 2D (<code>Corners 2D</code>, <code>Marker 2D</code>, <code>Lock 2D</code>) и настройка <code>Hurt color</code>.',
-            en: '<strong>Target Esp — 9 new 3D &amp; 2D modes</strong>: 3D (<code>Square 3D</code>, <code>Ring</code>, <code>Spiral</code>, <code>Soul</code>, <code>Box 3D</code>, <code>Crystal</code>), 2D (<code>Corners 2D</code>, <code>Marker 2D</code>, <code>Lock 2D</code>) and <code>Hurt color</code> toggle.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Модуль Crosshair и редактор 17×17</strong>: режимы <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code>, рисование ЛКМ/ПКМ, симметрия, превью 1:1 и пресеты.',
-            en: '<strong>Crosshair module &amp; 17×17 canvas editor</strong>: <code>Custom</code>, <code>Cross</code>, <code>Dot</code>, <code>Circle</code> modes, LMB/RMB painting, symmetry, 1:1 preview, and presets.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Скейл каждого HUD-виджета</strong>: настройки <code>&lt;Widget&gt; scale</code> (0.50–2.00) в <code>Interface</code> и всплывающее меню по ПКМ в чате.',
-            en: '<strong>Per-widget HUD scaling</strong>: individual <code>&lt;Widget&gt; scale</code> sliders (0.50–2.00) in <code>Interface</code> plus right-click scale popup in chat.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Watermark — встроенные показатели</strong>: <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> и <code>Ping</code> переключаются по ПКМ в чате (секция <code>Elements</code>, сохранение в <code>watermark.json</code>).',
-            en: '<strong>Watermark — integrated telemetry</strong>: toggle <code>Name</code>, <code>FPS</code>, <code>BPS</code>, <code>XYZ</code>, and <code>Ping</code> via right-click in chat (<code>Elements</code> section, saved to <code>watermark.json</code>).'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Дизайн Watermark</strong>: голова игрока заменена на логотип клиента <code>Catalyst</code>, плашка закруглена.',
-            en: '<strong>Watermark redesign</strong>: replaced player head with the <code>Catalyst</code> client icon and rounded the pill shell.'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Move Fix перенесён в Aura</strong>: единый режим <code>Move fix</code> со значениями <code>Free</code>, <code>Focus</code> и <code>Target</code> (включённый targeting).',
-            en: '<strong>Move Fix moved into Aura</strong>: unified <code>Move fix</code> setting with <code>Free</code>, <code>Focus</code>, and <code>Target</code> (active targeting).'
-          },
-          {
-            type: 'chg',
-            ru: '<strong>Strict UI и увеличенный лоадер</strong>: матовый тёмный стиль для HUD, меню, <code>Alt Manager</code> и <code>Crosshair Editor</code>; окно <code>catalyst-loader.exe</code> увеличено до <code>880×650</code> (<code>1.35×</code>).',
-            en: '<strong>Strict UI &amp; larger loader</strong>: matte dark style across HUD, menus, <code>Alt Manager</code>, and <code>Crosshair Editor</code>; <code>catalyst-loader.exe</code> expanded to <code>880×650</code> (<code>1.35×</code>).'
-          },
-          {
-            type: 'rem',
-            ru: 'Удалены отдельные виджеты <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> из <code>Interface</code> и самостоятельный модуль <code>Move Fix</code>.',
-            en: 'Removed standalone <code>FPS</code>, <code>BPS</code>, <code>XYZ</code> widgets from <code>Interface</code> and the separate <code>Move Fix</code> module.'
-          }
-        ]
-      },
-      {
-        version: 'v3.0.14',
-        build: '#01',
-        latest: false,
-        dateRu: '07 дек 2026',
-        dateEn: '07 Dec 2026',
-        commit: 'f04eae2',
-        summaryRu: 'Первый публичный релиз Catalyst 3.0.14, лоадер и сайт',
-        summaryEn: 'Initial Catalyst 3.0.14 release, native loader, and website',
-        items: [
-          {
-            type: 'add',
-            ru: '<strong>База клиента (Fabric 1.21.11)</strong>: <code>Aura</code>, <code>AntiBot</code> (вкл. ReallyWorld), <code>ClickGUI</code> (<code>Panel</code>/<code>CS</code>), <code>Theme Editor</code>, <code>Alt Manager</code>.',
-            en: '<strong>Client core (Fabric 1.21.11)</strong>: <code>Aura</code>, <code>AntiBot</code> (incl. ReallyWorld), <code>ClickGUI</code> (<code>Panel</code>/<code>CS</code>), <code>Theme Editor</code>, <code>Alt Manager</code>.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Нативный Rust-лоадер</strong>: автоустановка Fabric + Java 21, каталог модов Modrinth и CurseForge, автообновление с GitHub Releases.',
-            en: '<strong>Native Rust loader</strong>: auto-installs Fabric + Java 21, Modrinth &amp; CurseForge browser, and GitHub Releases auto-updater.'
-          },
-          {
-            type: 'add',
-            ru: '<strong>Discord Rich Presence</strong>: отображение активного сервера и версии Minecraft в статусе Discord.',
-            en: '<strong>Discord Rich Presence</strong>: displays active server and Minecraft version in Discord status.'
-          }
-        ]
-      }
-    ];
-
-    function renderChangelog() {
-      const list = document.getElementById('clList');
-      const detail = document.getElementById('clDetail');
-      const entry = changelogHistory[clIndex] || changelogHistory[0];
-
-      list.innerHTML = changelogHistory.map((item, idx) => `
-        <button class="cl-item ${idx === clIndex ? 'active' : ''}" data-cl="${idx}">
-          <div class="cl-item-top">
-            <span class="mono">${item.version} • ${item.build}</span>
-            <span class="cl-badge mono ${item.latest ? 'latest' : ''}">${item.latest ? (ru ? 'LATEST' : 'LATEST') : (ru ? item.dateRu : item.dateEn)}</span>
-          </div>
-          <div class="cl-item-title">${ru ? item.summaryRu : item.summaryEn}</div>
-        </button>
-      `).join('');
-
-      list.querySelectorAll('[data-cl]').forEach(btn => btn.onclick = () => {
-        clIndex = Number(btn.dataset.cl);
-        renderChangelog();
-      });
-
-      const filtered = entry.items.filter(it => clFilter === 'all' || it.type === clFilter);
-      const tagMap = { add: '+', chg: '~', rem: '-' };
-      const emptyMsg = ru ? 'Нет записей в выбранном фильтре.' : 'No entries match this filter.';
-
-      detail.innerHTML = `
-        <div class="cl-detail-head">
-          <div>
-            <h3>${entry.version} <span class="mono" style="color:var(--muted); font-size:13px;">${entry.build}</span></h3>
-            <div class="cl-meta mono">${ru ? entry.dateRu : entry.dateEn} • COMMIT ${entry.commit}</div>
-          </div>
-          <a href="https://github.com/Githb12341321/Catalyst/${entry.commit.startsWith('v') ? 'releases/tag/' + entry.commit : 'commit/' + entry.commit}" target="_blank" rel="noopener" class="btn mono" style="padding:6px 10px;">
-            ${ru ? (entry.commit.startsWith('v') ? 'Релиз на GitHub' : 'Коммит на GitHub') : (entry.commit.startsWith('v') ? 'View Release' : 'View Commit')}
-          </a>
-        </div>
-        <ul class="cl-entries">
-          ${filtered.length ? filtered.map(it => `
-            <li class="cl-entry">
-              <span class="cl-tag mono ${it.type}">${tagMap[it.type]}</span>
-              <div>${ru ? it.ru : it.en}</div>
-            </li>
-          `).join('') : `<li style="font-size:12px; color:var(--muted);">${emptyMsg}</li>`}
-        </ul>
-      `;
-    }
-
-    document.querySelectorAll('#clFilters button').forEach(btn => btn.onclick = () => {
-      clFilter = btn.dataset.f;
-      document.querySelectorAll('#clFilters button').forEach(b => b.className = b === btn ? 'active' : '');
-      renderChangelog();
-    });
-
-    function renderStage() {
-      document.getElementById('mPanel').className = mode === 'panel' ? 'active' : '';
-      document.getElementById('mCs').className = mode === 'cs' ? 'active' : '';
-      const stage = document.getElementById('stage');
-
-      if (mode === 'panel') {
-        stage.innerHTML = `<div class="cols-3">
-          <div class="panel"><div class="panel-title">Theme Editor</div><div class="row-item on" style="justify-content:center;">Panel | CS</div><div class="row-item"><span>Colors</span><span>Size</span></div><div class="row-item"><span>Scale</span><span class="mono">0.85</span></div></div>
-          <div class="panel"><div class="panel-title">Combat</div>${mods.slice(0,2).map(m => `<div data-t="${m.name}" class="row-item ${m.on ? 'on' : ''}"><span>${m.name}</span><span class="mono">${m.on ? 'ON' : 'OFF'}</span></div>`).join('')}</div>
-          <div class="panel"><div class="panel-title">Render</div><div data-t="Click GUI" class="row-item ${mods[2].on ? 'on' : ''}"><span>Click GUI</span><span class="mono">${mods[2].on ? 'ON' : 'OFF'}</span></div><div class="row-item"><span>Search</span><span class="mono">CTRL+F</span></div></div>
-        </div>`;
-      } else {
-        const sel = mods.find(x => x.name === activeMod) || mods[0];
-        stage.innerHTML = `<div class="cols-3">
-          <div class="panel"><div class="row-item on"><span>Combat</span></div><div class="row-item"><span>Movement</span></div><div class="row-item"><span>Render</span></div></div>
-          <div class="panel">${mods.map(m => `<div data-s="${m.name}" class="row-item ${m.name === activeMod ? 'on' : ''}"><span>${m.name}</span><span class="mono">${m.on ? 'ON' : 'OFF'}</span></div>`).join('')}</div>
-          <div class="panel"><div class="panel-title">${sel.name}</div>${sel.params.map(([k, v]) => `<div class="row-item" style="cursor:default;"><span>${k}</span><span class="mono">${v}</span></div>`).join('')}</div>
-        </div>`;
-      }
-
-      stage.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
-        const m = mods.find(x => x.name === el.dataset.t);
-        if (m) { m.on = !m.on; renderStage(); }
-      });
-      stage.querySelectorAll('[data-s]').forEach(el => el.onclick = () => {
-        activeMod = el.dataset.s; renderStage();
-      });
-    }
-
-    document.getElementById('mPanel').onclick = () => { mode = 'panel'; renderStage(); };
-    document.getElementById('mCs').onclick = () => { mode = 'cs'; renderStage(); };
-    document.getElementById('langBtn').onclick = () => {
-      ru = !ru;
-      document.getElementById('langBtn').textContent = ru ? 'RU' : 'EN';
-      document.getElementById('heroDesc').textContent = ru
-        ? 'Минималистичный клиент на Fabric 0.19.3. Двухрежимный интерфейс без визуального шума, настройка размеров панелей и нативный Rust-лоадер с автообновлением из GitHub Releases.'
-        : 'Minimal Fabric 0.19.3 client. Dual-layout ClickGUI with live panel sizing and a native Rust loader featuring GitHub Releases auto-update.';
-      document.getElementById('heroCta').textContent = ru ? 'Скачать Offline Loader' : 'Download Offline Loader';
-      document.getElementById('navCta').textContent = ru ? 'Скачать лоадер' : 'Download Loader';
-      document.getElementById('dlBtn').textContent = ru ? 'Скачать лоадер (.exe)' : 'Download Loader (.exe)';
-      document.getElementById('navInterface').textContent = ru ? 'Интерфейс' : 'Interface';
-      document.getElementById('navSpecs').textContent = ru ? 'Спецификация' : 'Specs';
-      document.getElementById('navDownload').textContent = ru ? 'Загрузка' : 'Download';
-      document.getElementById('navChangelog').textContent = ru ? 'Ченжлог' : 'Changelog';
-      document.getElementById('clTitle').textContent = ru ? 'Ченжлог и история' : 'Changelog & History';
-      renderChangelog();
-    };
-    renderStage();
-    renderChangelog();
-  </script>
+  <footer class="shell footer"><a class="brand" href="#top"><span class="brand-icon"><img src="./favicon.png" alt="" width="40" height="40"></span> Offline Client</a><span>Независимый проект для Minecraft</span><a class="small-link" href="https://github.com/Githb12341321/Catalyst">GitHub ↗</a></footer>
 </body>
 </html>
