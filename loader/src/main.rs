@@ -2,21 +2,19 @@
 
 mod minecraft;
 mod mods;
+mod ui;
 
 use eframe::egui::{
-    self, Align2, Color32, ColorImage, CornerRadius, FontData, FontDefinitions, FontFamily, FontId,
-    IconData, Pos2, Rect, ScrollArea, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions,
-    Vec2, ViewportCommand,
+    self, Align2, CornerRadius, IconData, Pos2, Rect, ScrollArea, Stroke, TextureHandle, Vec2,
 };
 use minecraft::{
-    catalyst_dir, fetch_latest_github_release, is_game_files_ready, mods_dir, parse_github_repo,
-    prepare_and_launch, FABRIC_LOADER_VERSION,
+    fetch_latest_github_release, is_game_files_ready, mods_dir, parse_github_repo, prepare_and_launch,
 };
 use mods::{
     delete_mod, find_local_dev_mod_jar, import_local_jar, install_curseforge_mod,
     install_mod_from_url, install_modrinth_project, is_catalyst_mod_installed,
     pick_jar_files_native, scan_installed_mods, search_curseforge, search_modrinth, toggle_mod,
-    CatalogMod, InstalledMod, ModSource, MC_VERSION,
+    CatalogMod, InstalledMod, ModSource,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -25,6 +23,7 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 use std::thread;
+use ui::{apply_egui_visuals, setup_cyrillic_fonts, tonal_at, tonal_button, LoaderTheme, THEMES};
 
 const GITHUB_REPO: &str = "Githb12341321/Catalyst";
 const DEFAULT_DOWNLOAD_URL: &str = "";
@@ -38,7 +37,7 @@ fn main() -> eframe::Result {
     });
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([880.0, 650.0])
+            .with_inner_size([960.0, 700.0])
             .with_decorations(false)
             .with_transparent(true)
             .with_resizable(false)
@@ -52,89 +51,6 @@ fn main() -> eframe::Result {
         Box::new(|cc| Ok(Box::new(CatalystLoaderApp::new(cc)))),
     )
 }
-
-#[derive(Clone, Copy)]
-struct LoaderTheme {
-    name: &'static str,
-    window_bg: Color32,
-    card_bg: Color32,
-    inner_bg: Color32,
-    elevated_bg: Color32,
-    border: Color32,
-    primary: Color32,
-    secondary: Color32,
-    text: Color32,
-    muted: Color32,
-    positive: Color32,
-}
-
-const THEMES: &[LoaderTheme] = &[
-    LoaderTheme {
-        name: "Offline",
-        window_bg: Color32::from_rgb(13, 13, 13),
-        card_bg: Color32::from_rgb(21, 21, 21),
-        inner_bg: Color32::from_rgb(15, 15, 15),
-        elevated_bg: Color32::from_rgb(28, 28, 28),
-        border: Color32::from_rgb(53, 53, 53),
-        primary: Color32::from_rgb(127, 127, 127),
-        secondary: Color32::from_rgb(126, 126, 126),
-        text: Color32::from_rgb(245, 245, 245),
-        muted: Color32::from_rgb(157, 157, 157),
-        positive: Color32::from_rgb(183, 183, 183),
-    },
-    LoaderTheme {
-        name: "Obsidian",
-        window_bg: Color32::from_rgb(13, 13, 13),
-        card_bg: Color32::from_rgb(24, 24, 24),
-        inner_bg: Color32::from_rgb(17, 17, 17),
-        elevated_bg: Color32::from_rgb(37, 37, 37),
-        border: Color32::from_rgb(63, 63, 63),
-        primary: Color32::from_rgb(228, 228, 228),
-        secondary: Color32::from_rgb(144, 144, 144),
-        text: Color32::from_rgb(251, 251, 251),
-        muted: Color32::from_rgb(162, 162, 162),
-        positive: Color32::from_rgb(183, 183, 183),
-    },
-    LoaderTheme {
-        name: "Phonk Neon",
-        window_bg: Color32::from_rgb(14, 14, 14),
-        card_bg: Color32::from_rgb(19, 19, 19),
-        inner_bg: Color32::from_rgb(13, 13, 13),
-        elevated_bg: Color32::from_rgb(27, 27, 27),
-        border: Color32::from_rgb(52, 52, 52),
-        primary: Color32::from_rgb(113, 113, 113),
-        secondary: Color32::from_rgb(101, 101, 101),
-        text: Color32::from_rgb(246, 246, 246),
-        muted: Color32::from_rgb(155, 155, 155),
-        positive: Color32::from_rgb(183, 183, 183),
-    },
-    LoaderTheme {
-        name: "Crimson",
-        window_bg: Color32::from_rgb(10, 10, 10),
-        card_bg: Color32::from_rgb(18, 18, 18),
-        inner_bg: Color32::from_rgb(12, 12, 12),
-        elevated_bg: Color32::from_rgb(30, 30, 30),
-        border: Color32::from_rgb(49, 49, 49),
-        primary: Color32::from_rgb(129, 129, 129),
-        secondary: Color32::from_rgb(74, 74, 74),
-        text: Color32::from_rgb(235, 235, 235),
-        muted: Color32::from_rgb(165, 165, 165),
-        positive: Color32::from_rgb(183, 183, 183),
-    },
-    LoaderTheme {
-        name: "Lavender",
-        window_bg: Color32::from_rgb(19, 19, 19),
-        card_bg: Color32::from_rgb(34, 34, 34),
-        inner_bg: Color32::from_rgb(26, 26, 26),
-        elevated_bg: Color32::from_rgb(51, 51, 51),
-        border: Color32::from_rgb(76, 76, 76),
-        primary: Color32::from_rgb(184, 184, 184),
-        secondary: Color32::from_rgb(143, 143, 143),
-        text: Color32::from_rgb(255, 255, 255),
-        muted: Color32::from_rgb(189, 189, 189),
-        positive: Color32::from_rgb(183, 183, 183),
-    },
-];
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 struct LoaderConfig {
@@ -202,7 +118,6 @@ struct CatalystLoaderApp {
 impl CatalystLoaderApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         setup_cyrillic_fonts(&cc.egui_ctx);
-        cc.egui_ctx.set_zoom_factor(1.35);
         let mut config = load_config();
         if config.language.is_empty() {
             config.language = "RU".to_string();
@@ -249,11 +164,7 @@ impl CatalystLoaderApp {
             String::new()
         };
 
-        let logo_texture = cc.egui_ctx.load_texture(
-            "catalyst_logo",
-            ColorImage::from_rgba_unmultiplied([64, 64], ICON_RGBA),
-            TextureOptions::LINEAR,
-        );
+        let logo_texture = ui::load_logo(&cc.egui_ctx, ICON_RGBA);
 
         let app = Self {
             config: config.clone(),
@@ -659,400 +570,15 @@ impl eframe::App for CatalystLoaderApp {
         let mut import_dev_jar_clicked = false;
         let mut open_file_picker = false;
 
-        let panel_frame = egui::Frame::NONE
-            .fill(theme.window_bg)
-            .corner_radius(CornerRadius::same(16))
-            .stroke(Stroke::new(
-                1.1_f32,
-                if hovering_files {
-                    theme.primary
-                } else {
-                    Color32::from_rgba_unmultiplied(theme.border.r(), theme.border.g(), theme.border.b(), 150)
-                },
-            ));
-
-        egui::CentralPanel::default().frame(panel_frame).show(ctx, |ui| {
-            let full_rect = ui.max_rect();
-            let painter = ui.painter().clone();
-
-            // Top accent line
-            let accent_bar = Rect::from_min_size(
-                Pos2::new(full_rect.center().x - 160.0, full_rect.top()),
-                Vec2::new(320.0, 3.0),
-            );
-            paint_horizontal_gradient(&painter, accent_bar, 2, theme.primary, theme.secondary);
-
-            // Drag handle for header
-            let header_rect = Rect::from_min_size(full_rect.min, Vec2::new((full_rect.width() - 172.0).max(80.0), 46.0));
-            let drag_resp = ui.interact(header_rect, ui.id().with("drag_header"), Sense::drag());
-            if drag_resp.drag_started() {
-                ctx.send_viewport_cmd(ViewportCommand::StartDrag);
-            }
-
-            // Brand logo + wordmark + version badge
-            let logo_rect = Rect::from_min_size(
-                Pos2::new(full_rect.left() + 18.0, full_rect.top() + 13.0),
-                Vec2::new(22.0, 22.0),
-            );
-            painter.image(
-                self.logo_texture.id(),
-                logo_rect,
-                Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
-                Color32::WHITE,
-            );
-            painter.text(
-                Pos2::new(full_rect.left() + 45.0, full_rect.top() + 24.0),
-                Align2::LEFT_CENTER,
-                "OFFLINE",
-                FontId::proportional(17.5),
-                theme.primary,
-            );
-            let ver_rect = Rect::from_min_size(
-                Pos2::new(full_rect.left() + 135.0, full_rect.top() + 15.0),
-                Vec2::new(48.0, 18.0),
-            );
-            painter.rect_filled(ver_rect, 5, theme.elevated_bg);
-            painter.rect_stroke(ver_rect, 5, Stroke::new(1.0_f32, theme.primary), StrokeKind::Inside);
-            painter.text(
-                ver_rect.center(),
-                Align2::CENTER_CENTER,
-                MC_VERSION,
-                FontId::proportional(10.0),
-                theme.primary,
-            );
-
-            // Top Navigation Tabs: Launch | Mods (count)
-            let nav_shell = Rect::from_min_size(
-                Pos2::new(full_rect.left() + 193.0, full_rect.top() + 12.0),
-                Vec2::new(178.0, 24.0),
-            );
-            painter.rect_filled(nav_shell, 6, theme.inner_bg);
-            painter.rect_stroke(nav_shell, 6, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-
-            let tab_launch_rect = Rect::from_min_size(
-                Pos2::new(nav_shell.left() + 2.0, nav_shell.top() + 2.0),
-                Vec2::new(80.0, 20.0),
-            );
-            let tab_mods_rect = Rect::from_min_size(
-                Pos2::new(tab_launch_rect.right() + 2.0, nav_shell.top() + 2.0),
-                Vec2::new(92.0, 20.0),
-            );
-            if draw_mini_pill(
-                ui,
-                tab_launch_rect,
-                tr(is_ru, "Лаунчер", "Launcher"),
-                self.active_tab == MainTab::Launch,
-                theme,
-                "nav_launch",
-            ) {
-                self.active_tab = MainTab::Launch;
-            }
-            let mods_label = format!(
-                "{} ({})",
-                tr(is_ru, "Моды", "Mods"),
-                self.installed_mods.iter().filter(|m| m.enabled).count()
-            );
-            if draw_mini_pill(
-                ui,
-                tab_mods_rect,
-                &mods_label,
-                self.active_tab == MainTab::Mods,
-                theme,
-                "nav_mods",
-            ) {
-                self.active_tab = MainTab::Mods;
-                self.installed_mods = scan_installed_mods(&mods_dir());
-            }
-
-            // Header right controls: RU | EN | REPO | _ | X
-            let close_rect = Rect::from_min_size(Pos2::new(full_rect.right() - 32.0, full_rect.top() + 14.0), Vec2::new(20.0, 20.0));
-            let min_rect = Rect::from_min_size(Pos2::new(full_rect.right() - 56.0, full_rect.top() + 14.0), Vec2::new(20.0, 20.0));
-            let url_rect = Rect::from_min_size(Pos2::new(full_rect.right() - 96.0, full_rect.top() + 14.0), Vec2::new(34.0, 20.0));
-            let en_rect = Rect::from_min_size(Pos2::new(full_rect.right() - 130.0, full_rect.top() + 14.0), Vec2::new(26.0, 20.0));
-            let ru_rect = Rect::from_min_size(Pos2::new(full_rect.right() - 157.0, full_rect.top() + 14.0), Vec2::new(26.0, 20.0));
-
-            let lang_shell = Rect::from_min_max(
-                Pos2::new(ru_rect.left() - 2.0, ru_rect.top() - 2.0),
-                Pos2::new(en_rect.right() + 2.0, en_rect.bottom() + 2.0),
-            );
-            painter.rect_filled(lang_shell, 6, theme.inner_bg);
-            painter.rect_stroke(lang_shell, 6, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-
-            if draw_mini_pill(ui, ru_rect, "RU", is_ru, theme, "lang_ru") {
-                self.config.language = "RU".to_string();
-                save_config(&self.config);
-                self.refresh_mods_and_status();
-            }
-            if draw_mini_pill(ui, en_rect, "EN", !is_ru, theme, "lang_en") {
-                self.config.language = "EN".to_string();
-                save_config(&self.config);
-                self.refresh_mods_and_status();
-            }
-            if draw_header_btn(ui, url_rect, "REPO", self.show_source_editor, theme) {
-                self.active_tab = MainTab::Launch;
-                self.show_source_editor = !self.show_source_editor;
-            }
-            if draw_header_btn(ui, min_rect, "–", false, theme) {
-                ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
-            }
-            if draw_header_btn(ui, close_rect, "×", false, theme) {
-                ctx.send_viewport_cmd(ViewportCommand::Close);
-            }
-
-            if hovering_files {
-                let drop_banner = Rect::from_min_size(
-                    Pos2::new(full_rect.left() + 20.0, full_rect.top() + 48.0),
-                    Vec2::new(full_rect.width() - 40.0, 20.0),
-                );
-                painter.rect_filled(
-                    drop_banner,
-                    6,
-                    Color32::from_rgba_unmultiplied(theme.primary.r(), theme.primary.g(), theme.primary.b(), 40),
-                );
-                painter.text(
-                    drop_banner.center(),
-                    Align2::CENTER_CENTER,
-                    tr(is_ru, "Отпустите .jar файл, чтобы установить мод в Offline", "Drop .jar file to install into Offline mods"),
-                    FontId::proportional(11.0),
-                    theme.primary,
-                );
-            }
-
-            match self.active_tab {
-                MainTab::Launch => {
-                    let card_h = if self.show_source_editor { 294.0 } else { 250.0 };
-                    let card_rect = Rect::from_min_size(
-                        Pos2::new(full_rect.left() + 20.0, full_rect.top() + 56.0),
-                        Vec2::new(full_rect.width() - 40.0, card_h),
-                    );
-                    painter.rect_filled(card_rect, 12, theme.card_bg);
-                    painter.rect_stroke(card_rect, 12, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-
-                    let snapshot = self.state.lock().unwrap().clone_snapshot();
-
-                    painter.text(
-                        Pos2::new(card_rect.left() + 18.0, card_rect.top() + 22.0),
-                        Align2::LEFT_CENTER,
-                        tr(is_ru, "Offline Client • Автономный запуск", "Offline Client • Standalone Launch"),
-                        FontId::proportional(15.5),
-                        theme.text,
-                    );
-                    painter.text(
-                        Pos2::new(card_rect.left() + 18.0, card_rect.top() + 42.0),
-                        Align2::LEFT_CENTER,
-                        format!("Fabric {FABRIC_LOADER_VERSION} • Java 21 • Minecraft {MC_VERSION}"),
-                        FontId::proportional(11.5),
-                        theme.muted,
-                    );
-
-                    // Status badge
-                    let badge_rect = Rect::from_min_size(
-                        Pos2::new(card_rect.right() - 122.0, card_rect.top() + 16.0),
-                        Vec2::new(104.0, 22.0),
-                    );
-                    let badge_col = if snapshot.update_available.is_some() {
-                        theme.secondary
-                    } else if snapshot.mod_installed && snapshot.game_ready {
-                        theme.positive
-                    } else {
-                        theme.primary
-                    };
-                    painter.rect_filled(
-                        badge_rect,
-                        6,
-                        Color32::from_rgba_unmultiplied(badge_col.r(), badge_col.g(), badge_col.b(), 28),
-                    );
-                    painter.rect_stroke(badge_rect, 6, Stroke::new(1.0_f32, badge_col), StrokeKind::Inside);
-                    let badge_label = if snapshot.update_available.is_some() {
-                        tr(is_ru, "Обновление", "Update")
-                    } else if snapshot.mod_installed && snapshot.game_ready {
-                        tr(is_ru, "Готов", "Ready")
-                    } else if snapshot.mod_installed {
-                        tr(is_ru, "Нужна игра", "Needs Game")
-                    } else {
-                        tr(is_ru, "Автоустановка", "Auto Setup")
-                    };
-                    painter.text(badge_rect.center(), Align2::CENTER_CENTER, badge_label, FontId::proportional(11.0), badge_col);
-
-                    // Nickname + RAM pills row
-                    let nick_label_y = card_rect.top() + 68.0;
-                    let lx = card_rect.left() + 18.0;
-                    painter.text(Pos2::new(lx, nick_label_y), Align2::LEFT_CENTER, tr(is_ru, "Никнейм", "Username"), FontId::proportional(11.0), theme.muted);
-                    painter.text(Pos2::new(lx + 236.0, nick_label_y), Align2::LEFT_CENTER, tr(is_ru, "Память (RAM)", "Memory (RAM)"), FontId::proportional(11.0), theme.muted);
-
-                    let nick_box = Rect::from_min_size(Pos2::new(lx, nick_label_y + 11.0), Vec2::new(220.0, 26.0));
-                    painter.rect_filled(nick_box, 6, theme.inner_bg);
-                    painter.rect_stroke(nick_box, 6, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-                    let nick_resp = ui.put(
-                        nick_box.shrink2(Vec2::new(8.0, 4.0)),
-                        egui::TextEdit::singleline(&mut self.config.username)
-                            .frame(false)
-                            .hint_text("Nickname")
-                            .text_color(theme.text),
-                    );
-                    if nick_resp.changed() {
-                        save_config(&self.config);
-                    }
-
-                    let ram_options: &[(u32, &str)] = &[(2048, "2 GB"), (4096, "4 GB"), (6144, "6 GB"), (8192, "8 GB")];
-                    let mut rx = lx + 236.0;
-                    for &(mb, label) in ram_options {
-                        let r_rect = Rect::from_min_size(Pos2::new(rx, nick_label_y + 11.0), Vec2::new(72.0, 26.0));
-                        let active = self.config.ram_mb == mb;
-                        if draw_mini_pill(ui, r_rect, label, active, theme, &format!("ram_{mb}")) {
-                            self.config.ram_mb = mb;
-                            save_config(&self.config);
-                        }
-                        rx += 78.0;
-                    }
-
-                    // Progress bar & live download/launch status
-                    let bar_x = lx;
-                    let bar_y = card_rect.top() + 144.0;
-                    let bar_w = card_rect.width() - 36.0;
-                    painter.text(Pos2::new(bar_x, bar_y - 16.0), Align2::LEFT_CENTER, &snapshot.status, FontId::proportional(12.0), theme.text);
-                    if !snapshot.detail.is_empty() {
-                        painter.text(Pos2::new(bar_x + bar_w, bar_y - 16.0), Align2::RIGHT_CENTER, &snapshot.detail, FontId::proportional(12.0), theme.muted);
-                    }
-                    let track_rect = Rect::from_min_size(Pos2::new(bar_x, bar_y), Vec2::new(bar_w, 10.0));
-                    painter.rect_filled(track_rect, 5, theme.inner_bg);
-                    painter.rect_stroke(track_rect, 5, Stroke::new(0.8_f32, theme.border), StrokeKind::Inside);
-                    let clamped = snapshot.progress.clamp(0.0, 1.0);
-                    if clamped > 0.01 {
-                        let fill_rect = Rect::from_min_size(track_rect.min, Vec2::new((bar_w * clamped).max(10.0), 10.0));
-                        paint_horizontal_gradient(&painter, fill_rect, 5, theme.primary, theme.secondary);
-                    }
-
-                    // Local Catalyst JAR / Build detection row
-                    let action_y = bar_y + 22.0;
-                    if let Some(ref dev_jar) = self.local_dev_jar {
-                        let fname = dev_jar.file_name().and_then(|n| n.to_str()).unwrap_or("catalyst.jar");
-                        let btn_rect = Rect::from_min_size(Pos2::new(bar_x, action_y), Vec2::new(290.0, 24.0));
-                        let resp = ui.interact(btn_rect, ui.id().with("btn_import_dev"), Sense::click());
-                        painter.rect_filled(btn_rect, 6, if resp.hovered() { theme.elevated_bg } else { theme.inner_bg });
-                        painter.rect_stroke(btn_rect, 6, Stroke::new(1.0_f32, theme.primary), StrokeKind::Inside);
-                        let label = if snapshot.mod_installed {
-                            format!("{}: {fname}", tr(is_ru, "Обновить из", "Update from"))
-                        } else {
-                            format!("{}: {fname}", tr(is_ru, "Подключить мод", "Install local mod"))
-                        };
-                        painter.text(btn_rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(11.0), theme.text);
-                        if resp.clicked() {
-                            import_dev_jar_clicked = true;
-                        }
-                    } else {
-                        let msg = if snapshot.mod_installed {
-                            tr(is_ru, "Мод Offline активен • можно добавлять свои моды во вкладке «Моды»", "Offline mod active • add custom mods in the Mods tab")
-                        } else {
-                            tr(is_ru, "Укажите REPO сверху, перетащите .jar сюда или выберите файл", "Set REPO above, drop a .jar here, or pick a file")
-                        };
-                        painter.text(Pos2::new(bar_x, action_y + 12.0), Align2::LEFT_CENTER, msg, FontId::proportional(11.0), theme.muted);
-                    }
-
-                    let pick_rect = Rect::from_min_size(Pos2::new(bar_x + bar_w - 130.0, action_y), Vec2::new(130.0, 24.0));
-                    let pick_resp = ui.interact(pick_rect, ui.id().with("btn_pick_launch"), Sense::click());
-                    painter.rect_filled(pick_rect, 6, if pick_resp.hovered() { theme.elevated_bg } else { theme.inner_bg });
-                    painter.rect_stroke(pick_rect, 6, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-                    painter.text(pick_rect.center(), Align2::CENTER_CENTER, tr(is_ru, "+ Выбрать .jar", "+ Pick .jar"), FontId::proportional(11.0), theme.text);
-                    if pick_resp.clicked() {
-                        open_file_picker = true;
-                    }
-
-                    // Collapsible GitHub REPO / URL editor
-                    if self.show_source_editor {
-                        painter.text(
-                            Pos2::new(bar_x, bar_y + 62.0),
-                            Align2::LEFT_CENTER,
-                            tr(is_ru, "GitHub репозиторий (owner/repo) или прямая ссылка (.jar/.zip):", "GitHub repo (owner/repo) or direct URL (.jar/.zip):"),
-                            FontId::proportional(11.0),
-                            theme.muted,
-                        );
-                        let input_rect = Rect::from_min_size(Pos2::new(bar_x, bar_y + 74.0), Vec2::new(bar_w, 26.0));
-                        painter.rect_filled(input_rect, 6, theme.inner_bg);
-                        painter.rect_stroke(input_rect, 6, Stroke::new(1.0_f32, theme.primary), StrokeKind::Inside);
-                        let edit_resp = ui.put(
-                            input_rect.shrink2(Vec2::new(8.0, 4.0)),
-                            egui::TextEdit::singleline(&mut self.source_input)
-                                .frame(false)
-                                .hint_text("owner/repo or https://github.com/owner/repo")
-                                .text_color(theme.text),
-                        );
-                        if edit_resp.changed() {
-                            self.save_source();
-                        }
-                    }
-
-                    // Theme switcher
-                    let theme_y = card_rect.bottom() + 22.0;
-                    painter.text(Pos2::new(full_rect.left() + 22.0, theme_y + 10.0), Align2::LEFT_CENTER, tr(is_ru, "Тема оформления:", "Theme:"), FontId::proportional(12.0), theme.muted);
-                    let mut dot_x = full_rect.left() + 148.0;
-                    for t in THEMES {
-                        let dot_rect = Rect::from_min_size(Pos2::new(dot_x, theme_y), Vec2::new(20.0, 20.0));
-                        let resp = ui.interact(dot_rect, ui.id().with(("theme_dot", t.name)), Sense::click());
-                        if t.name.eq_ignore_ascii_case(&self.config.theme) || resp.hovered() {
-                            let ring_col = if t.name.eq_ignore_ascii_case(&self.config.theme) { Color32::WHITE } else { theme.muted };
-                            painter.circle_stroke(dot_rect.center(), 12.0, Stroke::new(1.4_f32, ring_col));
-                        }
-                        painter.circle_filled(dot_rect.center(), 9.0, t.primary);
-                        painter.circle_filled(Pos2::new(dot_rect.center().x + 2.5, dot_rect.center().y + 2.5), 4.5, t.secondary);
-                        if resp.clicked() {
-                            self.config.theme = t.name.to_string();
-                            save_config(&self.config);
-                            apply_egui_visuals(ctx, *t);
-                        }
-                        dot_x += 30.0;
-                    }
-                    painter.text(Pos2::new(dot_x + 8.0, theme_y + 10.0), Align2::LEFT_CENTER, theme.name, FontId::proportional(12.0), theme.text);
-
-                    // Bottom CTA Row
-                    let btn_y = full_rect.bottom() - 56.0;
-                    let game_btn_rect = Rect::from_min_size(Pos2::new(full_rect.left() + 20.0, btn_y), Vec2::new(112.0, 38.0));
-                    let mods_btn_rect = Rect::from_min_size(Pos2::new(game_btn_rect.right() + 8.0, btn_y), Vec2::new(112.0, 38.0));
-                    let launch_rect = Rect::from_min_size(
-                        Pos2::new(mods_btn_rect.right() + 10.0, btn_y),
-                        Vec2::new(full_rect.right() - 20.0 - (mods_btn_rect.right() + 10.0), 38.0),
-                    );
-
-                    if draw_secondary_btn(ui, game_btn_rect, tr(is_ru, "Папка игры", "Game Dir"), theme, "btn_game_dir") {
-                        let d = catalyst_dir();
-                        let _ = fs::create_dir_all(&d);
-                        let _ = Command::new("explorer.exe").arg(&d).spawn();
-                    }
-                    if draw_secondary_btn(ui, mods_btn_rect, tr(is_ru, "Папка модов", "Mods Dir"), theme, "btn_mods_dir") {
-                        let d = mods_dir();
-                        let _ = fs::create_dir_all(&d);
-                        let _ = Command::new("explorer.exe").arg(&d).spawn();
-                    }
-
-                    let launch_resp = ui.interact(launch_rect, ui.id().with("launch_btn"), Sense::click());
-                    let (c1, c2) = if snapshot.busy {
-                        (theme.elevated_bg, theme.card_bg)
-                    } else {
-                        (theme.primary, theme.secondary)
-                    };
-                    paint_horizontal_gradient(&painter, launch_rect, 9, c1, c2);
-                    if launch_resp.hovered() && !snapshot.busy {
-                        painter.rect_stroke(launch_rect, 9, Stroke::new(1.2_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 140)), StrokeKind::Inside);
-                    }
-                    let cta_label = if snapshot.busy {
-                        tr(is_ru, "ЗАГРУЗКА / ЗАПУСК...", "WORKING...")
-                    } else if snapshot.update_available.is_some() {
-                        tr(is_ru, "ОБНОВИТЬ И ЗАПУСТИТЬ", "UPDATE & LAUNCH")
-                    } else if snapshot.game_ready {
-                        tr(is_ru, "ЗАПУСТИТЬ MINECRAFT", "LAUNCH MINECRAFT")
-                    } else {
-                        tr(is_ru, "СКАЧАТЬ И ЗАПУСТИТЬ", "DOWNLOAD & LAUNCH")
-                    };
-                    painter.text(launch_rect.center(), Align2::CENTER_CENTER, cta_label, FontId::proportional(13.5), Color32::WHITE);
-                    if launch_resp.clicked() && !snapshot.busy {
-                        trigger_launch = true;
-                    }
-                }
-                MainTab::Mods => {
-                    self.render_mods_tab(ui, ctx, full_rect, theme, is_ru, &mut open_file_picker);
-                }
-            }
-        });
+        self.render_window(
+            ctx,
+            theme,
+            is_ru,
+            hovering_files,
+            &mut trigger_launch,
+            &mut import_dev_jar_clicked,
+            &mut open_file_picker,
+        );
 
         if import_dev_jar_clicked {
             if let Some(p) = self.local_dev_jar.clone() {
@@ -1081,34 +607,69 @@ impl CatalystLoaderApp {
         is_ru: bool,
         open_file_picker: &mut bool,
     ) {
-        let card_rect = Rect::from_min_max(
-            Pos2::new(full_rect.left() + 20.0, full_rect.top() + 56.0),
-            Pos2::new(full_rect.right() - 20.0, full_rect.bottom() - 18.0),
-        );
         let painter = ui.painter().clone();
-        painter.rect_filled(card_rect, 12, theme.card_bg);
-        painter.rect_stroke(card_rect, 12, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
+        painter.rect_filled(full_rect, 24, theme.card_bg);
+        painter.text(
+            full_rect.min + Vec2::new(20.0, 14.0),
+            Align2::LEFT_TOP,
+            tr(is_ru, "Моды", "Mods"),
+            ui::emphasized(32.0),
+            theme.text,
+        );
 
-        // Sub-tabs row: Installed | Modrinth | CurseForge  +  [+ .jar] [Folder]
-        let sub_y = card_rect.top() + 12.0;
-        let sub_x = card_rect.left() + 14.0;
-        let st_installed = Rect::from_min_size(Pos2::new(sub_x, sub_y), Vec2::new(124.0, 24.0));
-        let st_modrinth = Rect::from_min_size(Pos2::new(st_installed.right() + 6.0, sub_y), Vec2::new(92.0, 24.0));
-        let st_curse = Rect::from_min_size(Pos2::new(st_modrinth.right() + 6.0, sub_y), Vec2::new(98.0, 24.0));
+        let sub_y = full_rect.top() + 67.0;
+        let sub_x = full_rect.left() + 20.0;
+        let st_installed = Rect::from_min_size(Pos2::new(sub_x, sub_y), Vec2::new(140.0, 48.0));
+        let st_modrinth = Rect::from_min_size(
+            Pos2::new(st_installed.right() + 2.0, sub_y),
+            Vec2::new(104.0, 48.0),
+        );
+        let st_curse = Rect::from_min_size(
+            Pos2::new(st_modrinth.right() + 2.0, sub_y),
+            Vec2::new(112.0, 48.0),
+        );
 
-        let inst_label = format!("{} ({})", tr(is_ru, "Мои моды", "Installed"), self.installed_mods.len());
-        if draw_mini_pill(ui, st_installed, &inst_label, self.mods_subtab == ModsSubTab::Installed, theme, "sub_inst") {
+        let inst_label = format!(
+            "{} · {}",
+            tr(is_ru, "Мои моды", "Installed"),
+            self.installed_mods.len()
+        );
+        if tonal_at(
+            ui,
+            st_installed,
+            &inst_label,
+            self.mods_subtab == ModsSubTab::Installed,
+            theme,
+        )
+        .clicked()
+        {
             self.mods_subtab = ModsSubTab::Installed;
             self.installed_mods = scan_installed_mods(&mods_dir());
         }
-        if draw_mini_pill(ui, st_modrinth, "Modrinth", self.mods_subtab == ModsSubTab::Modrinth, theme, "sub_mr") {
+        if tonal_at(
+            ui,
+            st_modrinth,
+            "Modrinth",
+            self.mods_subtab == ModsSubTab::Modrinth,
+            theme,
+        )
+        .clicked()
+        {
             self.mods_subtab = ModsSubTab::Modrinth;
             let loaded = self.modrinth_state.lock().unwrap().loaded_once;
             if !loaded {
                 self.trigger_catalog_search(ModSource::Modrinth, ctx.clone());
             }
         }
-        if draw_mini_pill(ui, st_curse, "CurseForge", self.mods_subtab == ModsSubTab::CurseForge, theme, "sub_cf") {
+        if tonal_at(
+            ui,
+            st_curse,
+            "CurseForge",
+            self.mods_subtab == ModsSubTab::CurseForge,
+            theme,
+        )
+        .clicked()
+        {
             self.mods_subtab = ModsSubTab::CurseForge;
             let has_key = !self.config.curseforge_api_key.trim().is_empty();
             let loaded = self.curseforge_state.lock().unwrap().loaded_once;
@@ -1117,35 +678,45 @@ impl CatalystLoaderApp {
             }
         }
 
-        let folder_btn = Rect::from_min_size(Pos2::new(card_rect.right() - 78.0, sub_y), Vec2::new(64.0, 24.0));
-        let add_btn = Rect::from_min_size(Pos2::new(folder_btn.left() - 86.0, sub_y), Vec2::new(80.0, 24.0));
-        if draw_secondary_btn(ui, add_btn, "+ .jar", theme, "mods_add_jar") {
+        let folder_btn = Rect::from_min_size(
+            Pos2::new(full_rect.right() - 112.0, sub_y),
+            Vec2::new(92.0, 48.0),
+        );
+        let add_btn = Rect::from_min_size(
+            Pos2::new(folder_btn.left() - 94.0, sub_y),
+            Vec2::new(86.0, 48.0),
+        );
+        if tonal_at(ui, add_btn, "+ .jar", false, theme).clicked() {
             *open_file_picker = true;
         }
-        if draw_secondary_btn(ui, folder_btn, tr(is_ru, "Папка", "Folder"), theme, "mods_open_dir") {
-            let d = mods_dir();
-            let _ = fs::create_dir_all(&d);
-            let _ = Command::new("explorer.exe").arg(&d).spawn();
+        if tonal_at(ui, folder_btn, tr(is_ru, "Папка", "Folder"), false, theme).clicked() {
+            ui::open_folder(mods_dir());
         }
 
         let content_rect = Rect::from_min_max(
-            Pos2::new(card_rect.left() + 14.0, sub_y + 34.0),
-            Pos2::new(card_rect.right() - 14.0, card_rect.bottom() - 12.0),
+            Pos2::new(full_rect.left() + 20.0, sub_y + 62.0),
+            full_rect.right_bottom() - Vec2::splat(20.0),
         );
-
         let mut ui_child = ui.new_child(egui::UiBuilder::new().max_rect(content_rect));
-
+        ui_child.set_clip_rect(content_rect);
         match self.mods_subtab {
             ModsSubTab::Installed => {
                 ui_child.horizontal(|row| {
                     let edit = row.add_sized(
-                        [content_rect.width() - 96.0, 24.0],
-                        egui::TextEdit::singleline(&mut self.mod_url_input)
-                            .hint_text(tr(is_ru, "Прямая ссылка на .jar (Modrinth/CurseForge CDN/Google Drive)...", "Direct .jar URL (Modrinth/CDN/Google Drive)..."))
+                        [content_rect.width() - 126.0, 48.0],
+                        ui::text_field(&mut self.mod_url_input)
+                            .hint_text(tr(
+                                is_ru,
+                                "Прямая ссылка на .jar (Modrinth/CurseForge CDN/Google Drive)...",
+                                "Direct .jar URL (Modrinth/CDN/Google Drive)...",
+                            ))
                             .text_color(theme.text),
                     );
                     let enter = edit.lost_focus() && row.input(|i| i.key_pressed(egui::Key::Enter));
-                    let btn = row.add_sized([88.0, 24.0], egui::Button::new(tr(is_ru, "Скачать", "Download")));
+                    let btn = row.add_sized(
+                        [118.0, 48.0],
+                        tonal_button(tr(is_ru, "Скачать", "Download"), false, theme),
+                    );
                     if btn.clicked() || enter {
                         self.trigger_url_mod_install(ctx.clone());
                     }
@@ -1169,52 +740,94 @@ impl CatalystLoaderApp {
                     let mut deleted: Option<InstalledMod> = None;
                     let mods_snapshot = self.installed_mods.clone();
 
-                    ScrollArea::vertical().id_salt("installed_mods_scroll").show(&mut ui_child, |scroll| {
-                        for m in &mods_snapshot {
-                            egui::Frame::NONE
-                                .fill(theme.inner_bg)
-                                .corner_radius(CornerRadius::same(8))
-                                .stroke(Stroke::new(1.0_f32, theme.border))
-                                .inner_margin(egui::Margin::symmetric(10, 7))
-                                .show(scroll, |row| {
-                                    row.horizontal(|h| {
-                                        h.vertical(|left| {
-                                            left.set_max_width(content_rect.width() - 155.0);
-                                            let title_col = if m.enabled { theme.text } else { theme.muted };
-                                            left.label(egui::RichText::new(&m.display_name).color(title_col).size(13.0));
-                                            let sub = format!(
-                                                "{}  •  {:.2} MB",
-                                                if m.version.is_empty() { &m.file_name } else { &m.version },
-                                                m.size_bytes as f64 / 1_048_576.0
+                    ScrollArea::vertical()
+                        .id_salt("installed_mods_scroll")
+                        .show(&mut ui_child, |scroll| {
+                            for m in &mods_snapshot {
+                                egui::Frame::NONE
+                                    .fill(theme.inner_bg)
+                                    .corner_radius(CornerRadius::same(16))
+                                    .stroke(Stroke::new(1.0_f32, theme.border))
+                                    .inner_margin(egui::Margin::symmetric(14, 8))
+                                    .show(scroll, |row| {
+                                        row.horizontal(|h| {
+                                            h.vertical(|left| {
+                                                left.set_max_width(content_rect.width() - 230.0);
+                                                let title_col = if m.enabled {
+                                                    theme.text
+                                                } else {
+                                                    theme.muted
+                                                };
+                                                left.label(
+                                                    egui::RichText::new(&m.display_name)
+                                                        .color(title_col)
+                                                        .size(13.0),
+                                                );
+                                                let sub = format!(
+                                                    "{}  •  {:.2} MB",
+                                                    if m.version.is_empty() {
+                                                        &m.file_name
+                                                    } else {
+                                                        &m.version
+                                                    },
+                                                    m.size_bytes as f64 / 1_048_576.0
+                                                );
+                                                left.label(
+                                                    egui::RichText::new(sub)
+                                                        .color(theme.muted)
+                                                        .size(10.5),
+                                                );
+                                            });
+                                            h.with_layout(
+                                                egui::Layout::right_to_left(egui::Align::Center),
+                                                |right| {
+                                                    if !m.is_core
+                                                        && right
+                                                            .add_sized(
+                                                                [48.0, 48.0],
+                                                                tonal_button("×", false, theme),
+                                                            )
+                                                            .on_hover_text(tr(
+                                                                is_ru,
+                                                                "Удалить мод",
+                                                                "Delete mod",
+                                                            ))
+                                                            .clicked()
+                                                    {
+                                                        deleted = Some(m.clone());
+                                                    }
+                                                    let toggle_label = if m.enabled {
+                                                        tr(is_ru, "Вкл", "On")
+                                                    } else {
+                                                        tr(is_ru, "Выкл", "Off")
+                                                    };
+                                                    if right
+                                                        .add_sized(
+                                                            [64.0, 48.0],
+                                                            tonal_button(
+                                                                toggle_label,
+                                                                m.enabled,
+                                                                theme,
+                                                            ),
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        toggled = Some(m.clone());
+                                                    }
+                                                    if m.is_core {
+                                                        right.label(
+                                                            egui::RichText::new("CORE")
+                                                                .color(theme.primary)
+                                                                .size(10.0),
+                                                        );
+                                                    }
+                                                },
                                             );
-                                            left.label(egui::RichText::new(sub).color(theme.muted).size(10.5));
-                                        });
-                                        h.with_layout(egui::Layout::right_to_left(egui::Align::Center), |right| {
-                                            if !m.is_core && right.small_button("×").clicked() {
-                                                deleted = Some(m.clone());
-                                            }
-                                            let toggle_label = if m.enabled {
-                                                tr(is_ru, "Вкл", "On")
-                                            } else {
-                                                tr(is_ru, "Выкл", "Off")
-                                            };
-                                            let toggle_btn = egui::Button::new(
-                                                egui::RichText::new(toggle_label)
-                                                    .color(if m.enabled { theme.positive } else { theme.muted })
-                                                    .size(11.5),
-                                            );
-                                            if right.add(toggle_btn).clicked() {
-                                                toggled = Some(m.clone());
-                                            }
-                                            if m.is_core {
-                                                right.label(egui::RichText::new("CORE").color(theme.primary).size(10.0));
-                                            }
                                         });
                                     });
-                                });
-                            scroll.add_space(5.0);
-                        }
-                    });
+                                scroll.add_space(5.0);
+                            }
+                        });
 
                     if let Some(m) = toggled {
                         let _ = toggle_mod(&m);
@@ -1227,14 +840,21 @@ impl CatalystLoaderApp {
                 }
             }
             ModsSubTab::Modrinth => {
-                self.render_catalog_view(&mut ui_child, ctx, ModSource::Modrinth, content_rect.width(), theme, is_ru);
+                self.render_catalog_view(
+                    &mut ui_child,
+                    ctx,
+                    ModSource::Modrinth,
+                    content_rect.width(),
+                    theme,
+                    is_ru,
+                );
             }
             ModsSubTab::CurseForge => {
                 ui_child.horizontal(|key_row| {
-                    key_row.label(egui::RichText::new("API Key:").color(theme.muted).size(11.0));
+                    key_row.label(egui::RichText::new(tr(is_ru, "Ключ API", "API key")).color(theme.muted).size(12.0));
                     let key_edit = key_row.add_sized(
-                        [content_rect.width() - 255.0, 22.0],
-                        egui::TextEdit::singleline(&mut self.config.curseforge_api_key)
+                        [key_row.available_width() - 244.0, 48.0],
+                        ui::text_field(&mut self.config.curseforge_api_key)
                             .password(true)
                             .hint_text(tr(is_ru, "Ключ CurseForge API (x-api-key)...", "CurseForge API key (x-api-key)..."))
                             .text_color(theme.text),
@@ -1242,17 +862,24 @@ impl CatalystLoaderApp {
                     if key_edit.changed() {
                         save_config(&self.config);
                     }
-                    if key_row.small_button(tr(is_ru, "Получить ключ", "Get Key")).clicked() {
+                    if key_row.add_sized([132.0, 48.0], tonal_button(tr(is_ru, "Получить ключ", "Get key"), false, theme)).clicked() {
                         let _ = Command::new("cmd").args(["/c", "start", "", "https://console.curseforge.com/"]).spawn();
                     }
-                    if key_row.small_button(tr(is_ru, "Открыть сайт", "Open Site")).clicked() {
+                    if key_row.add_sized([96.0, 48.0], tonal_button(tr(is_ru, "Сайт", "Website"), false, theme)).clicked() {
                         let _ = Command::new("cmd")
                             .args(["/c", "start", "", "https://www.curseforge.com/minecraft/search?gameVersion=1.21.11&class=mc-mods&loader=fabric"])
                             .spawn();
                     }
                 });
                 ui_child.add_space(5.0);
-                self.render_catalog_view(&mut ui_child, ctx, ModSource::CurseForge, content_rect.width(), theme, is_ru);
+                self.render_catalog_view(
+                    &mut ui_child,
+                    ctx,
+                    ModSource::CurseForge,
+                    content_rect.width(),
+                    theme,
+                    is_ru,
+                );
             }
         }
     }
@@ -1273,19 +900,33 @@ impl CatalystLoaderApp {
         let mut do_search = false;
         ui.horizontal(|row| {
             let hint = match source {
-                ModSource::Modrinth => tr(is_ru, "Поиск на Modrinth (Sodium, Iris, Lithium...)", "Search Modrinth (Sodium, Iris, Lithium...)"),
-                ModSource::CurseForge => tr(is_ru, "Поиск на CurseForge (Fabric 1.21.11)...", "Search CurseForge (Fabric 1.21.11)..."),
+                ModSource::Modrinth => tr(
+                    is_ru,
+                    "Поиск на Modrinth (Sodium, Iris, Lithium...)",
+                    "Search Modrinth (Sodium, Iris, Lithium...)",
+                ),
+                ModSource::CurseForge => tr(
+                    is_ru,
+                    "Поиск на CurseForge (Fabric 1.21.11)...",
+                    "Search CurseForge (Fabric 1.21.11)...",
+                ),
             };
             let edit = row.add_sized(
-                [width - 96.0, 24.0],
-                egui::TextEdit::singleline(query_ref)
+                [width - 126.0, 48.0],
+                ui::text_field(query_ref)
                     .hint_text(hint)
                     .text_color(theme.text),
             );
             if edit.lost_focus() && row.input(|i| i.key_pressed(egui::Key::Enter)) {
                 do_search = true;
             }
-            if row.add_sized([88.0, 24.0], egui::Button::new(tr(is_ru, "Найти", "Search"))).clicked() {
+            if row
+                .add_sized(
+                    [118.0, 48.0],
+                    tonal_button(tr(is_ru, "Найти", "Search"), false, theme),
+                )
+                .clicked()
+            {
                 do_search = true;
             }
         });
@@ -1324,58 +965,108 @@ impl CatalystLoaderApp {
             } else {
                 err
             };
-            ui.label(egui::RichText::new(pretty).color(theme.secondary).size(11.5));
+            ui.label(
+                egui::RichText::new(pretty)
+                    .color(theme.secondary)
+                    .size(11.5),
+            );
             ui.add_space(3.0);
         }
 
         if loading {
-            ui.label(egui::RichText::new(tr(is_ru, "Загрузка каталога...", "Searching...")).color(theme.muted).size(12.0));
+            ui.horizontal(|row| {
+                let (indicator, _) =
+                    row.allocate_exact_size(Vec2::splat(48.0), egui::Sense::hover());
+                ui::loading_indicator(row, indicator.center(), theme.elevated_bg, theme.primary);
+                row.label(
+                    egui::RichText::new(tr(is_ru, "Загрузка каталога…", "Searching…"))
+                        .color(theme.muted),
+                );
+            });
             return;
         }
 
         let mut to_install: Option<CatalogMod> = None;
-        ScrollArea::vertical().id_salt(("cat_scroll", source as u8)).show(ui, |scroll| {
-            for item in &results {
-                egui::Frame::NONE
-                    .fill(theme.inner_bg)
-                    .corner_radius(CornerRadius::same(8))
-                    .stroke(Stroke::new(1.0_f32, theme.border))
-                    .inner_margin(egui::Margin::symmetric(10, 7))
-                    .show(scroll, |row| {
-                        row.horizontal(|h| {
-                            h.vertical(|left| {
-                                left.set_max_width(width - 135.0);
-                                let header = if item.author.is_empty() {
-                                    format!("{}  •  {}", item.title, format_downloads(item.downloads))
-                                } else {
-                                    format!("{}  •  {}  •  {}", item.title, item.author, format_downloads(item.downloads))
-                                };
-                                left.label(egui::RichText::new(header).color(theme.text).size(12.5));
-                                let desc: String = item.description.chars().take(105).collect();
-                                left.label(egui::RichText::new(desc).color(theme.muted).size(10.5));
-                            });
-                            h.with_layout(egui::Layout::right_to_left(egui::Align::Center), |right| {
-                                let is_busy = installing_id.as_deref() == Some(item.id.as_str());
-                                let btn_text = if is_busy {
-                                    "..."
-                                } else {
-                                    tr(is_ru, "Установить", "Install")
-                                };
-                                if right
-                                    .add_enabled(installing_id.is_none(), egui::Button::new(btn_text))
-                                    .clicked()
-                                {
-                                    to_install = Some(item.clone());
-                                }
-                                if right.small_button("URL").clicked() {
-                                    let _ = Command::new("cmd").args(["/c", "start", "", &item.web_url]).spawn();
-                                }
+        ScrollArea::vertical()
+            .id_salt(("cat_scroll", source as u8))
+            .show(ui, |scroll| {
+                for item in &results {
+                    egui::Frame::NONE
+                        .fill(theme.inner_bg)
+                        .corner_radius(CornerRadius::same(16))
+                        .stroke(Stroke::new(1.0_f32, theme.border))
+                        .inner_margin(egui::Margin::symmetric(14, 8))
+                        .show(scroll, |row| {
+                            row.horizontal(|h| {
+                                h.vertical(|left| {
+                                    left.set_max_width(width - 228.0);
+                                    let header = if item.author.is_empty() {
+                                        format!(
+                                            "{}  •  {}",
+                                            item.title,
+                                            format_downloads(item.downloads)
+                                        )
+                                    } else {
+                                        format!(
+                                            "{}  •  {}  •  {}",
+                                            item.title,
+                                            item.author,
+                                            format_downloads(item.downloads)
+                                        )
+                                    };
+                                    left.label(
+                                        egui::RichText::new(header).color(theme.text).size(12.5),
+                                    );
+                                    let desc: String = item.description.chars().take(105).collect();
+                                    left.label(
+                                        egui::RichText::new(desc).color(theme.muted).size(10.5),
+                                    );
+                                });
+                                h.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |right| {
+                                        let is_busy =
+                                            installing_id.as_deref() == Some(item.id.as_str());
+                                        let btn_text = if is_busy {
+                                            "..."
+                                        } else {
+                                            tr(is_ru, "Установить", "Install")
+                                        };
+                                        if right
+                                            .add_enabled_ui(installing_id.is_none(), |action| {
+                                                action.add_sized(
+                                                    [114.0, 48.0],
+                                                    tonal_button(btn_text, false, theme),
+                                                )
+                                            })
+                                            .inner
+                                            .clicked()
+                                        {
+                                            to_install = Some(item.clone());
+                                        }
+                                        if right
+                                            .add_sized(
+                                                [48.0, 48.0],
+                                                tonal_button("URL", false, theme),
+                                            )
+                                            .on_hover_text(tr(
+                                                is_ru,
+                                                "Открыть страницу мода",
+                                                "Open mod page",
+                                            ))
+                                            .clicked()
+                                        {
+                                            let _ = Command::new("cmd")
+                                                .args(["/c", "start", "", &item.web_url])
+                                                .spawn();
+                                        }
+                                    },
+                                );
                             });
                         });
-                    });
-                scroll.add_space(5.0);
-            }
-        });
+                    scroll.add_space(5.0);
+                }
+            });
 
         if let Some(item) = to_install {
             self.trigger_catalog_install(item, ctx.clone());
@@ -1419,124 +1110,6 @@ impl WorkerSnapshotExt for WorkerState {
             update_available: self.update_available.clone(),
         }
     }
-}
-
-fn draw_mini_pill(ui: &egui::Ui, rect: Rect, label: &str, active: bool, theme: LoaderTheme, id_salt: &str) -> bool {
-    let resp = ui.interact(rect, ui.id().with(("mini_pill", id_salt)), Sense::click());
-    let painter = ui.painter();
-    if active {
-        paint_horizontal_gradient(painter, rect, 4, theme.primary, theme.secondary);
-    } else if resp.hovered() {
-        painter.rect_filled(rect, 4, theme.elevated_bg);
-    }
-    painter.text(
-        rect.center(),
-        Align2::CENTER_CENTER,
-        label,
-        FontId::proportional(10.5),
-        if active { Color32::WHITE } else { theme.muted },
-    );
-    resp.clicked()
-}
-
-fn draw_secondary_btn(ui: &egui::Ui, rect: Rect, label: &str, theme: LoaderTheme, id_salt: &str) -> bool {
-    let resp = ui.interact(rect, ui.id().with(("sec_btn", id_salt)), Sense::click());
-    let painter = ui.painter();
-    painter.rect_filled(
-        rect,
-        8,
-        if resp.hovered() { theme.elevated_bg } else { theme.card_bg },
-    );
-    painter.rect_stroke(rect, 8, Stroke::new(1.0_f32, theme.border), StrokeKind::Inside);
-    painter.text(
-        rect.center(),
-        Align2::CENTER_CENTER,
-        label,
-        FontId::proportional(11.5),
-        theme.text,
-    );
-    resp.clicked()
-}
-
-fn draw_header_btn(ui: &egui::Ui, rect: Rect, label: &str, active: bool, theme: LoaderTheme) -> bool {
-    let resp = ui.interact(rect, ui.id().with(("hdr_btn", label)), Sense::click());
-    let painter = ui.painter();
-    let fill = if active {
-        Color32::from_rgba_unmultiplied(theme.primary.r(), theme.primary.g(), theme.primary.b(), 65)
-    } else if resp.hovered() {
-        theme.elevated_bg
-    } else {
-        theme.inner_bg
-    };
-    let border = if active { theme.primary } else { theme.border };
-    painter.rect_filled(rect, 5, fill);
-    painter.rect_stroke(rect, 5, Stroke::new(1.0_f32, border), StrokeKind::Inside);
-    painter.text(
-        rect.center(),
-        Align2::CENTER_CENTER,
-        label,
-        FontId::proportional(if label == "REPO" { 9.0 } else { 13.5 }),
-        if active || resp.hovered() { theme.text } else { theme.muted },
-    );
-    resp.clicked()
-}
-
-fn paint_horizontal_gradient(painter: &egui::Painter, rect: Rect, rounding: u8, left: Color32, right: Color32) {
-    let steps = 20usize;
-    let slice_w = rect.width() / steps as f32;
-    for i in 0..steps {
-        let t = i as f32 / (steps - 1) as f32;
-        let col = lerp_color(left, right, t);
-        let x0 = rect.left() + i as f32 * slice_w;
-        let x1 = if i + 1 == steps { rect.right() } else { x0 + slice_w + 0.6 };
-        let r = CornerRadius {
-            nw: if i == 0 { rounding } else { 0 },
-            sw: if i == 0 { rounding } else { 0 },
-            ne: if i + 1 == steps { rounding } else { 0 },
-            se: if i + 1 == steps { rounding } else { 0 },
-        };
-        painter.rect_filled(Rect::from_min_max(Pos2::new(x0, rect.top()), Pos2::new(x1, rect.bottom())), r, col);
-    }
-}
-
-fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
-    let inv = 1.0 - t;
-    Color32::from_rgba_unmultiplied(
-        (a.r() as f32 * inv + b.r() as f32 * t).round() as u8,
-        (a.g() as f32 * inv + b.g() as f32 * t).round() as u8,
-        (a.b() as f32 * inv + b.b() as f32 * t).round() as u8,
-        (a.a() as f32 * inv + b.a() as f32 * t).round() as u8,
-    )
-}
-
-fn apply_egui_visuals(ctx: &egui::Context, theme: LoaderTheme) {
-    let mut visuals = egui::Visuals::dark();
-    visuals.override_text_color = Some(theme.text);
-    visuals.selection.bg_fill = theme.primary;
-    visuals.widgets.inactive.bg_fill = theme.inner_bg;
-    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, theme.border);
-    visuals.widgets.hovered.bg_fill = theme.elevated_bg;
-    ctx.set_visuals(visuals);
-}
-
-fn setup_cyrillic_fonts(ctx: &egui::Context) {
-    let mut fonts = FontDefinitions::default();
-    let candidates = [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"];
-    for path in &candidates {
-        if let Ok(bytes) = fs::read(path) {
-            fonts
-                .font_data
-                .insert("win_ui".to_owned(), Arc::new(FontData::from_owned(bytes)));
-            if let Some(family) = fonts.families.get_mut(&FontFamily::Proportional) {
-                family.insert(0, "win_ui".to_owned());
-            }
-            if let Some(family) = fonts.families.get_mut(&FontFamily::Monospace) {
-                family.insert(0, "win_ui".to_owned());
-            }
-            break;
-        }
-    }
-    ctx.set_fonts(fonts);
 }
 
 fn tr<'a>(is_ru: bool, ru: &'a str, en: &'a str) -> &'a str {

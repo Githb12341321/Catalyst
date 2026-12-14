@@ -1,0 +1,37 @@
+name: Build Offline Windows loaders
+on:
+  push:
+    branches:
+      - release/windows-loaders-20261214
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: stable
+            path: loader
+            executable: offline-loader.exe
+          - id: alpha
+            path: loader-alpha
+            executable: offline-loader-26.3-alpha.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build loader
+        shell: pwsh
+        run: |
+          cargo build --locked --release --manifest-path "${{ matrix.path }}/Cargo.toml"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Copy-Item "${{ matrix.path }}/target/release/catalyst-loader.exe" "artifacts/${{ matrix.executable }}"
+          if (Test-Path assets/icons/offline.ico) {
+            & ./loader/embed_icon.ps1 -ExePath (Resolve-Path "artifacts/${{ matrix.executable }}").Path -IcoPath (Resolve-Path assets/icons/offline.ico).Path
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-loader-${{ matrix.id }}
+          path: artifacts/${{ matrix.executable }}
+          if-no-files-found: error
