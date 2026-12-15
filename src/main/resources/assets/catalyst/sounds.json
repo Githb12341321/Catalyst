@@ -1,0 +1,62 @@
+﻿{
+  "nursultan_off": {
+    "sounds": [
+      "catalyst:nursultan_off"
+    ]
+  },
+  "nursultan_on": {
+    "sounds": [
+      "catalyst:nursultan_on"
+    ]
+  },
+  "celestial_off": {
+    "sounds": [
+      "catalyst:celestial_off"
+    ]
+  },
+  "celestial_on": {
+    "sounds": [
+      "catalyst:celestial_on"
+    ]
+  },
+  "smooth_off": {
+    "sounds": [
+      "catalyst:smooth_off"
+    ]
+  },
+  "smooth_on": {
+    "sounds": [
+      "catalyst:smooth_on"
+    ]
+  },
+  "akrien_on": {
+    "sounds": [
+      "catalyst:akrien_on"
+    ]
+  },
+  "akrien_off": {
+    "sounds": [
+      "catalyst:akrien_off"
+    ]
+  },
+  "tech_on": {
+    "sounds": [
+      "catalyst:tech_on"
+    ]
+  },
+  "tech_off": {
+    "sounds": [
+      "catalyst:tech_off"
+    ]
+  },
+  "blop_on": {
+    "sounds": [
+      "catalyst:blop_on"
+    ]
+  },
+  "blop_off": {
+    "sounds": [
+      "catalyst:blop_off"
+    ]
+  }
+}

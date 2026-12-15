@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141318">
+  <meta name="description" content="Offline — клиент для Minecraft на Fabric. Скачать лоадер 1.21.11 Stable или 26.3 ALPHA 2 для Windows.">
+  <title>Offline Client — 1.21.11 Stable и 26.3 ALPHA 2</title>
+  <link rel="icon" href="./favicon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./releases.js"></script>
+  <script defer src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="shell topbar">
+    <a class="brand" href="#top"><span class="brand-icon"><img src="./favicon.png" alt="" width="40" height="40"></span> Offline<span class="brand-muted">Client</span></a>
+    <nav aria-label="Разделы сайта">
+      <a href="#specs">Возможности</a><a href="#interface">Интерфейс</a><a href="#changelog">Обновления</a>
+    </nav>
+    <a class="button outlined nav-download" href="#download">Загрузки <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="platform"><span></span> MINECRAFT <b> / </b> FABRIC</p>
+        <h1 id="hero-title">Offline<span>Client.</span></h1>
+        <p class="lead">Клиент для Minecraft с настраиваемым HUD, редактором тем и модулями для игры.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-stable/offline-loader-1.21.11-expressive.exe"><span aria-hidden="true">↓</span> 1.21.11 Stable</a>
+          <a class="button tonal" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-26.3-alpha.2/offline-loader-26.3-alpha.2.exe"><span aria-hidden="true">↓</span> 26.3 ALPHA 2</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-corner top-left"></div><div class="art-corner bottom-right"></div>
+        <canvas id="voxel" width="1000" height="850"></canvas>
+        <span class="art-coordinate">◈ &nbsp; OFFLINE / 3.2.16</span>
+      </div>
+    </section>
+
+    <section id="specs" class="section" aria-labelledby="features-title">
+      <div class="section-head"><h2 id="features-title">Возможности</h2><a class="small-link" href="#interface">Попробовать интерфейс ↘</a></div>
+      <div class="feature-grid">
+        <article class="feature lilac"><span class="feature-icon" aria-hidden="true">◫</span><h3>HUD и ClickGUI</h3><p>Два варианта меню, Panel и CS. Настраивай расположение виджетов и оформляй интерфейс в Theme Editor.</p></article>
+        <article class="feature mint"><span class="feature-icon" aria-hidden="true">✦</span><h3>Визуальные эффекты</h3><p>Анимированное небо, Target HUD и виджет медиаплеера с обложками треков.</p></article>
+        <article class="feature peach"><span class="feature-icon" aria-hidden="true">↓</span><h3>Установка и моды</h3><p>Лоадер подготовит Java и Fabric. Моды можно добавить из Modrinth, CurseForge или локального файла.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="interface" aria-labelledby="interface-title">
+      <div class="section-head"><h2 id="interface-title">Интерфейс</h2><p>Интерактивное превью ClickGUI</p></div>
+      <div class="demo">
+        <div class="demo-bar"><span><i></i> Offline <span class="subtle">/ ClickGUI</span></span><div class="segments" role="group" aria-label="Стиль меню"><button type="button" data-layout="panel" aria-pressed="true">Panel</button><button type="button" data-layout="cs" aria-pressed="false">CS</button></div></div>
+        <div class="demo-workspace" id="demo-workspace" data-layout="panel">
+          <div class="demo-categories" role="group" aria-label="Категории"><button type="button" data-category="Render" aria-pressed="true">◫ &nbsp; Render</button><button type="button" data-category="Player" aria-pressed="false">◇ &nbsp; Player</button></div>
+          <div class="demo-modules" id="demo-modules"></div>
+        </div>
+        <p class="demo-note">Переключатели меняют только это превью.</p>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div><h2 id="download-title">Скачать Offline</h2><p>Лоадеры для Windows. Выбери версию Minecraft.</p></div>
+      <div class="download-options">
+        <div><a class="button primary" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-stable/offline-loader-1.21.11-expressive.exe"><span aria-hidden="true">↓</span> 1.21.11 Stable</a><p>Fabric 0.19.3 · Java 21</p><a class="small-link" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-stable/offline-3.2.16.jar">Скачать мод (.jar) ↗</a></div>
+        <div><a class="button tonal" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-26.3-alpha.2/offline-loader-26.3-alpha.2.exe"><span aria-hidden="true">↓</span> 26.3 ALPHA 2</a><p>Fabric 0.20.1 · Java 25<br>Экспериментальная версия</p><a class="small-link" href="https://github.com/Githb12341321/Catalyst/releases/download/v3.2.16-26.3-alpha.2/offline-3.2.16-mc26.3.jar">Скачать мод (.jar) ↗</a></div>
+      </div>
+    </section>
+
+    <section class="section" id="changelog" aria-labelledby="changelog-title">
+      <div class="section-head"><h2 id="changelog-title">Обновления</h2><a class="small-link" href="https://github.com/Githb12341321/Catalyst/releases">Релизы на GitHub ↗</a></div>
+      <div class="history" id="history">
+        <details open><summary>3.2.16 <span>11 декабря 2026</span></summary><p>Обновлены ClickGUI, главное меню и виджеты HUD. Медиаплеер лучше обрабатывает загрузку обложек.</p></details>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-head"><h2 id="faq-title">Частые вопросы</h2></div>
+      <details><summary>Как установить клиент?</summary><p>Выбери 1.21.11 Stable или 26.3 ALPHA 2 и запусти соответствующий лоадер для Windows. Он подготовит игру и зависимости. Для ручной установки скачай JAR выбранной версии и добавь его в папку mods профиля Fabric с Fabric API для той же версии Minecraft.</p></details>
+      <details><summary>Как обновить клиент?</summary><p>Лоадер проверяет наличие новой версии через GitHub Releases. При ручной установке скачай новый JAR и замени им предыдущий файл в папке mods.</p></details>
+      <details><summary>Где поменять размер панелей?</summary><p>Открой вкладку Size в Theme Editor или настройки Click GUI в категории Render.</p></details>
+    </section>
+  </main>
+
+  <footer class="shell footer"><a class="brand" href="#top"><span class="brand-icon"><img src="./favicon.png" alt="" width="40" height="40"></span> Offline Client</a><span>Независимый проект для Minecraft</span><a class="small-link" href="https://github.com/Githb12341321/Catalyst">GitHub ↗</a></footer>
+</body>
+</html>
