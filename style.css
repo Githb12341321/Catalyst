@@ -85,6 +85,10 @@ h3 { font-size: var(--title); line-height: 1.15; letter-spacing: -.04em }
 .demo-note { color: var(--muted); font-size: .85rem; margin-top: 12px }
 .download { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: clamp(24px,5vw,58px); background: #332646; border-radius: var(--hero) var(--small) var(--hero) var(--hero) }
 .download p { color: #e1d3f0; margin-top: 12px }
+.download-options { display: flex; flex-wrap: wrap; gap: 20px; }
+.download-options > div { flex: 1 1 170px; }
+.download-options .button { width: 100%; }
+.download-options p { font-size: .85rem; }
 details { border-bottom: 1px solid var(--line) }
 summary { min-height: 52px; cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: center; font-weight: 670; padding-block: 8px }
 summary::-webkit-details-marker { display: none }
